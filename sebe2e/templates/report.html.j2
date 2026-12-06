@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ title }} – test report</title>
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--ink:#17232d;--mute:#5d6c78;--line:#e2e8ee;
+--ok:#16824a;--ok-bg:#e4f5ec;--bad:#c62f3b;--bad-bg:#fde9eb;--warn:#b26a00;--warn-bg:#fff3dc;--skip:#6b7885;--skip-bg:#eceff2;
+--accent:#1d5f8a;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:1100px;margin:0 auto;padding:28px 22px 60px}
+header.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:24px;margin:0}h1 small{display:block;font-size:13px;font-weight:500;color:var(--mute);margin-top:4px}
+.sample{background:#fff3dc;color:#7a4a00;border:1px solid #f0d9a8;border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:16px}
+.banner{border-radius:14px;padding:22px 24px;display:flex;gap:22px;align-items:center;margin-bottom:20px;border:1px solid}
+.banner.passed{background:var(--ok-bg);border-color:#bfe6d0}.banner.failed{background:var(--bad-bg);border-color:#f3c3c8}
+.banner.partial{background:var(--warn-bg);border-color:#f0d9a8}.banner.skipped{background:var(--skip-bg);border-color:#d5dbe1}
+.banner h2{margin:0 0 4px;font-size:21px}.banner p{margin:0;color:#31424f}
+.donut{flex:none;width:110px;height:110px;position:relative}.donut b{position:absolute;inset:0;display:grid;place-items:center;font-size:22px}
+.donut small{display:block;font-size:11px;font-weight:500;color:var(--mute);text-align:center}
+.where{background:var(--card);border:1px solid #f3c3c8;border-left:6px solid var(--bad);border-radius:10px;padding:16px 18px;margin-bottom:20px}
+.where h3{margin:0 0 6px;font-size:16px;color:var(--bad)}.where p{margin:4px 0}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+@media(max-width:860px){.grid4{grid-template-columns:repeat(2,1fr)}}
+.sys{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;border-top:4px solid var(--skip)}
+.sys.passed{border-top-color:var(--ok)}.sys.failed{border-top-color:var(--bad)}.sys.partial{border-top-color:var(--warn)}
+.sys h4{margin:0 0 2px;font-size:14px}.sys .st{font-size:12px;color:var(--mute)}
+.sys .nums{display:flex;gap:10px;margin-top:10px;font-size:13px}.sys .nums span{display:flex;align-items:center;gap:4px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.dot.passed{background:var(--ok)}.dot.failed{background:var(--bad)}.dot.skipped,.dot.notrun{background:#aab4be}
+h3.sec{font-size:16px;margin:28px 0 10px}
+.flow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 16px;overflow-x:auto}
+.flow ol{list-style:none;display:flex;gap:6px;margin:0;padding:0;min-width:max-content}
+.flow li a{display:block;text-decoration:none;color:inherit;width:96px;padding:8px 8px 10px;border-radius:8px;border:1px solid var(--line);background:#fafbfc;min-height:92px}
+.flow li a:hover{border-color:#9db4c6}
+.flow .id{font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--mute)}
+.flow .t{font-size:11.5px;line-height:1.25;margin-top:3px;display:block}
+.flow li.passed a{background:var(--ok-bg);border-color:#bfe6d0}.flow li.failed a{background:var(--bad-bg);border-color:#f3c3c8}
+.flow li.skipped a,.flow li.notrun a{background:var(--skip-bg)}
+.flow .sysl{font-size:10px;color:var(--mute);margin-top:4px;display:block}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--mute);margin-top:10px;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.card>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:13px 16px}
+.card>summary::-webkit-details-marker{display:none}
+.card .sid{font-weight:700;color:var(--mute);width:34px;font-size:13px}
+.card .ttl{flex:1;font-weight:600}.card .ttl small{display:block;font-weight:400;color:var(--mute);font-size:12.5px}
+.pill{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px}
+.pill.passed{background:var(--ok-bg);color:var(--ok)}.pill.failed{background:var(--bad-bg);color:var(--bad)}
+.pill.skipped,.pill.notrun{background:var(--skip-bg);color:var(--skip)}
+.chip{font-size:11.5px;background:#eef3f7;color:#34506a;border-radius:6px;padding:2px 8px}
+.dur{font-size:12px;color:var(--mute);width:70px;text-align:right}
+.card .body{padding:4px 18px 18px;border-top:1px solid var(--line)}
+.card.failed{border-color:#f3c3c8}
+table.ev{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}
+table.ev td{padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}table.ev td:first-child{color:var(--mute);width:32%}
+table.ev td:last-child{font-family:var(--mono);font-size:12px;word-break:break-all}
+.err{background:#1d1f24;color:#ffd7da;border-radius:8px;padding:12px;font:12px/1.5 var(--mono);white-space:pre-wrap;overflow:auto;max-height:260px}
+.hint{background:var(--warn-bg);border:1px solid #f0d9a8;border-radius:8px;padding:12px 14px;margin:10px 0}
+.hint b{display:block;margin-bottom:4px}
+.steps{margin:8px 0 0;padding:0;list-style:none;border-left:2px solid var(--line)}
+.steps li{position:relative;padding:3px 0 3px 16px;font-size:13px}
+.steps li:before{content:"";position:absolute;left:-6px;top:10px;width:10px;height:10px;border-radius:50%;background:#aab4be}
+.steps li.passed:before{background:var(--ok)}.steps li.failed:before{background:var(--bad)}
+.shots{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.shots img{height:130px;border:1px solid var(--line);border-radius:6px;cursor:zoom-in}
+details.log{margin-top:8px}details.log summary{cursor:pointer;color:var(--accent);font-size:13px}
+.trend{display:flex;align-items:flex-end;gap:5px;height:56px;margin:8px 0}
+.trend span{width:16px;border-radius:3px 3px 0 0;background:var(--ok);display:block}
+.trend span.failed{background:var(--bad)}.trend span.partial{background:#d9a441}
+.meta{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 20px;font-size:13px;color:var(--mute)}
+.meta b{color:var(--ink);font-weight:600}
+footer{margin-top:34px;font-size:12.5px;color:var(--mute)}
+#lb{position:fixed;inset:0;background:rgba(10,18,26,.86);display:none;place-items:center;z-index:9;cursor:zoom-out}
+#lb img{max-width:94vw;max-height:92vh;border-radius:8px}
+.filters{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+.filters button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer}
+.filters button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+@media print{.filters{display:none}details.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <h1>{{ title }}<small>Moodle 5.x · SEB Server · Safe Exam Browser — run on {{ started }} · took {{ total_duration }}</small></h1>
+</header>
+
+{% if sample %}<div class="sample"><b>Sample report.</b> Generated with made-up data by <code>./run.sh demo-report</code> to show what a report looks like. It does not describe a real system.</div>{% endif %}
+
+<section class="banner {{ verdict }}">
+  <div class="donut">
+    <svg viewBox="0 0 36 36" width="110" height="110">
+      <circle cx="18" cy="18" r="15.9" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="4"/>
+      {% if ran %}
+      <circle cx="18" cy="18" r="15.9" fill="none" stroke="{{ '#16824a' if verdict in ('passed','partial') else '#c62f3b' }}" stroke-width="4" stroke-dasharray="{{ pass_pct }} {{ 100 - pass_pct }}" stroke-dashoffset="25" stroke-linecap="butt"/>
+      {% endif %}
+    </svg>
+    <b>{{ pass_pct }}%</b>
+  </div>
+  <div>
+    <h2>{{ verdict_text }}</h2>
+    <p>{{ counts.passed }} passed · {{ counts.failed }} failed · {{ counts.skipped + counts.notrun }} skipped or not run — of {{ stages|length }} stages in the exam journey.</p>
+  </div>
+</section>
+
+{% if first_fail %}
+<section class="where">
+  <h3>It broke at {{ first_fail.id }} · {{ first_fail.title }}</h3>
+  <p><b>System:</b> {{ first_fail.system_name }}</p>
+  {% if first_fail.hint_title %}<p><b>What this probably means:</b> {{ first_fail.hint_title }}</p>{% endif %}
+  <p><a href="#{{ first_fail.id }}">Jump to the details, screenshot and logs ↓</a></p>
+</section>
+{% endif %}
+
+<section class="grid4">
+{% for s in per_system %}
+  <div class="sys {{ s.state }}">
+    <h4>{{ s.name }}</h4>
+    <div class="st">{{ {'passed':'All checks passed','failed':'Needs attention','partial':'Partly verified','skipped':'Not verified'}[s.state] }}</div>
+    <div class="nums"><span><i class="dot passed"></i>{{ s.passed }}</span><span><i class="dot failed"></i>{{ s.failed }}</span><span><i class="dot skipped"></i>{{ s.skipped }}</span></div>
+  </div>
+{% endfor %}
+</section>
+
+<h3 class="sec">The exam journey</h3>
+<div class="flow"><ol>
+{% for s in stages %}
+  <li class="{{ s.status }}"><a href="#{{ s.id }}"><span class="id">{{ s.id }}</span><span class="t">{{ s.title }}</span><span class="sysl">{{ s.system_name }}</span></a></li>
+{% endfor %}
+</ol>
+<div class="legend"><span><i class="dot passed"></i> passed</span><span><i class="dot failed"></i> failed</span><span><i class="dot skipped"></i> skipped / not run</span></div>
+</div>
+
+<h3 class="sec">Details per stage</h3>
+<div class="filters" id="filters">
+  <button data-f="all" class="on">All</button><button data-f="failed">Failed</button><button data-f="passed">Passed</button><button data-f="skipped">Skipped</button>
+</div>
+{% for s in stages %}
+<details class="card {{ s.status }}" id="{{ s.id }}" data-status="{{ 'skipped' if s.status=='notrun' else s.status }}" {% if s.status=='failed' %}open{% endif %}>
+  <summary>
+    <span class="sid">{{ s.id }}</span>
+    <span class="ttl">{{ s.title }}<small>{{ s.proves }}</small></span>
+    <span class="chip">{{ s.system_name }}</span>
+    <span class="dur">{{ s.duration }}</span>
+    <span class="pill {{ s.status }}">{{ {'passed':'PASSED','failed':'FAILED','skipped':'SKIPPED','notrun':'NOT RUN'}[s.status] }}</span>
+  </summary>
+  <div class="body">
+    {% if s.skip_reason and s.status in ('skipped','notrun') %}<p><i>{{ s.skip_reason }}</i></p>{% endif %}
+    {% if s.error %}<h4>What went wrong</h4><div class="err">{{ s.error }}</div>{% endif %}
+    {% if s.hint_title %}<div class="hint"><b>💡 {{ s.hint_title }}</b>{{ s.hint_body|nl2br|safe }}</div>{% endif %}
+    {% if s.steps %}<h4>Steps</h4><ul class="steps">{% for st in s.steps %}<li class="{{ st.status }}">{{ st.text }}</li>{% endfor %}</ul>{% endif %}
+    {% if s.evidence %}<h4>Evidence</h4><table class="ev">{% for k,v in s.evidence.items() %}<tr><td>{{ k }}</td><td>{{ v }}</td></tr>{% endfor %}</table>{% endif %}
+    {% if s.screenshots %}<div class="shots">{% for sh in s.screenshots %}{% if sh.data %}<img src="{{ sh.data }}" alt="{{ sh.name }}" title="{{ sh.name }}">{% endif %}{% endfor %}</div>{% endif %}
+    {% for name, text in s.logs.items() %}<details class="log"><summary>Log: {{ name }}</summary><div class="err">{{ text }}</div></details>{% endfor %}
+  </div>
+</details>
+{% endfor %}
+
+{% if trend|length > 1 %}
+<h3 class="sec">Last runs</h3>
+<div class="trend" title="Height = number of passed stages">
+{% for t in trend %}<span class="{{ 'failed' if t.failed else ('partial' if t.skipped else '') }}" style="height:{{ [6, (t.passed * 100 // ([t.passed + t.failed + t.skipped, 1]|max)) * 56 // 100]|max }}px" title="{{ t.run }}: {{ t.passed }} passed, {{ t.failed }} failed"></span>{% endfor %}
+</div>
+{% endif %}
+
+<h3 class="sec">Environment</h3>
+<div class="meta">{% for k,v in meta.items() %}<div>{{ k }}: <b>{{ v }}</b></div>{% endfor %}</div>
+
+<footer>SEB E2E Test Kit · © 2026 <a href="https://github.com/nexterday">@nexterday</a> · MIT License<br>Run again with <code>./run.sh test</code> · open this file in any browser, nothing else is needed · secrets are masked (••••••) in this report.</footer>
+</div>
+<div id="lb"><img alt=""></div>
+<script>
+document.querySelectorAll('.shots img').forEach(i=>i.addEventListener('click',()=>{const lb=document.getElementById('lb');lb.querySelector('img').src=i.src;lb.style.display='grid'}));
+document.getElementById('lb').addEventListener('click',e=>e.currentTarget.style.display='none');
+document.querySelectorAll('#filters button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#filters button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  const f=b.dataset.f;document.querySelectorAll('details.card').forEach(c=>{c.style.display=(f==='all'||c.dataset.status===f)?'':'none'})}));
+if(location.hash){const t=document.querySelector(location.hash);if(t&&t.tagName==='DETAILS')t.open=true}
+window.addEventListener('hashchange',()=>{const t=document.querySelector(location.hash);if(t&&t.tagName==='DETAILS')t.open=true});
+</script>
+</body></html>

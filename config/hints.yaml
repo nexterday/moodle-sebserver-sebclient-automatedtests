@@ -1,0 +1,67 @@
+# Plain-language explanations shown in the report when a test fails.
+# The FIRST entry whose "match" (a regular expression, case-insensitive) is
+# found in the error text, or whose "stage" equals the failing stage, is used.
+# Add your own entries at the top. See docs/08-troubleshooting.md.
+- match: "Connection refused|Max retries exceeded|Name or service not known|ECONNREFUSED|ERR_CONNECTION_REFUSED"
+  title: "A system is not running or not reachable"
+  body: |
+    The test could not even connect. Most likely the containers are not up yet
+    or the address in config/settings.yaml is wrong.
+    Try: ./run.sh status   (all services should say "running" / "healthy"),
+    then ./run.sh logs moodle   or   ./run.sh logs sebserver.
+    First start of Moodle and SEB Server can take 5-10 minutes.
+- match: "invalidtoken|Invalid token|invalid_token|accessexception"
+  title: "Moodle rejected the web service token"
+  body: |
+    The token in state/moodle-provision.json is not valid (any more).
+    Run ./run.sh provision again. If you reset Moodle by hand, tokens are gone.
+- match: "401|Unauthorized|invalid_grant|Bad credentials"
+  title: "Wrong user name or password"
+  body: |
+    A login was refused. Check the SEB Server admin password and the API client
+    credentials in config/settings.yaml (section sebserver). The defaults only
+    work for the demo setup.
+- match: "not launched by|must use Safe Exam Browser|requires the use of Safe Exam Browser|quizaccess_seb"
+  title: "The quiz refused the browser"
+  body: |
+    Moodle thinks the browser is not a correctly configured SEB. In the
+    simulated client this usually means the configuration key does not match.
+    Compare the key in the report evidence with the key in the exam in SEB Server.
+    If the config file is encrypted, see docs/08-troubleshooting.md ("Encrypted configuration").
+- match: "encrypted"
+  title: "The SEB configuration file is encrypted"
+  body: |
+    The simulator can only read unencrypted configuration files. Turn off
+    encryption of the exam configuration in SEB Server for the test system
+    or use the real-client runner.
+- match: "Timeout .*exceeded|TimeoutError"
+  title: "A page did not appear in time"
+  body: |
+    The test waited and the expected element never showed. Open the screenshot
+    in this report: it shows what the page looked like. Slow machines need a
+    larger  timeouts.ui_seconds  in config/settings.yaml. A changed Moodle
+    theme can also move buttons; see config/selectors.yaml.
+- match: "selector|locator|strict mode violation"
+  title: "A button or field could not be found on the page"
+  body: |
+    Moodle or SEB Server changed its page layout. Update the matching entry in
+    config/selectors.yaml (docs/04-customising.md explains how to find the right one).
+- stage: S31
+  title: "Exam did not arrive in SEB Server"
+  body: |
+    Saving the quiz in Moodle should import it into SEB Server. Check that
+    (1) the quiz has "Enable SEB Server" = Yes and an exam template chosen,
+    (2) the Assessment Tool setup in SEB Server is active,
+    (3) the Moodle web service user has the capabilities listed in docs/02-architecture.md.
+- stage: S42
+  title: "Automatic login did not work"
+  body: |
+    The launch file was downloaded but opening its start URL did not sign the
+    student in. Check the quiz has "Enable SEB Server" on, the plugin's
+    auto-login capability is allowed for the student role, and the clock of
+    Moodle and SEB Server is in sync.
+- stage: S52
+  title: "Quiz submission failed"
+  body: |
+    The attempt could not be finished. Look at the screenshot: a missing
+    answer, a time limit, or a required password are the usual reasons.

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 380" width="1280" height="380" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f172a"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient>
+<linearGradient id="a" x1="0" x2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs>
+<rect width="1280" height="380" rx="22" fill="url(#g)"/>
+<g opacity=".12" stroke="#fff"><path d="M0 300 L1280 300M0 340 L1280 340"/></g>
+<text x="70" y="120" font-size="22" fill="#67e8f9" letter-spacing="6">AUTOMATED END-TO-END TESTING</text>
+<text x="70" y="196" font-size="64" font-weight="700" fill="#fff">SEB Exam Journey</text>
+<text x="70" y="262" font-size="34" fill="url(#a)" font-weight="600">Moodle  ·  SEB Server  ·  Safe Exam Browser</text>
+<text x="70" y="318" font-size="22" fill="#cbd5e1">One command. Three systems. A report that tells you exactly what broke.</text>
+<g transform="translate(900,90)">
+<rect width="300" height="200" rx="16" fill="#fff" opacity=".96"/>
+<circle cx="60" cy="62" r="34" fill="none" stroke="#e2e8f0" stroke-width="12"/><circle cx="60" cy="62" r="34" fill="none" stroke="#16a34a" stroke-width="12" stroke-dasharray="214" stroke-dashoffset="0" transform="rotate(-90 60 62)"/>
+<text x="60" y="68" font-size="18" font-weight="700" text-anchor="middle" fill="#0f172a">100%</text>
+<text x="118" y="56" font-size="20" font-weight="700" fill="#15803d">All systems go</text><text x="118" y="80" font-size="14" fill="#475569">21 of 21 stages passed</text>
+<g font-size="12" fill="#fff" font-weight="600"><rect x="20" y="124" width="62" height="22" rx="6" fill="#16a34a"/><text x="30" y="139">Moodle</text>
+<rect x="90" y="124" width="82" height="22" rx="6" fill="#16a34a"/><text x="99" y="139">SEB Server</text><rect x="180" y="124" width="92" height="22" rx="6" fill="#16a34a"/><text x="189" y="139">SEB client</text></g>
+<g fill="#16a34a"><rect x="20" y="162" width="22" height="14" rx="4"/><rect x="48" y="162" width="22" height="14" rx="4"/><rect x="76" y="162" width="22" height="14" rx="4"/><rect x="104" y="162" width="22" height="14" rx="4"/><rect x="132" y="162" width="22" height="14" rx="4"/><rect x="160" y="162" width="22" height="14" rx="4"/><rect x="188" y="162" width="22" height="14" rx="4"/><rect x="216" y="162" width="22" height="14" rx="4"/><rect x="244" y="162" width="22" height="14" rx="4"/></g></g>
+</svg>

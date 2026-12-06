@@ -1,0 +1,53 @@
+# 08 · Troubleshooting — "it broke, now what?"
+
+**Golden rule:** open `reports/latest.html`, find the **"It broke at…"** box, read the hint, then look for the stage below. Fix the *first* red stage; grey ones follow automatically.
+
+## First aid (do these in order)
+1. `./run.sh status` — are all services *running/healthy*?
+2. `./run.sh doctor` — checks settings and reachability and explains what is wrong.
+3. `./run.sh logs moodle` / `./run.sh logs sebserver` — last lines of each system.
+4. Run the single stage again: `./run.sh test -k S31`.
+5. Still stuck: `./run.sh selftest`. If this is green, the **kit is fine** and the problem is in Moodle/SEB Server/their link.
+
+## By symptom
+| Symptom | Likely cause | What to do |
+|---|---|---|
+| `Cannot connect to the Docker daemon` | Docker is not running | Start Docker Desktop, wait for "Running" |
+| Setup stops at Moodle, runs > 40 min | Slow download/install | `./run.sh logs moodle`; look at `state/moodle-setup.log`. Re-run `./run.sh setup` (it resumes) |
+| Port already in use | Another program on 8000/8080 | Change `MOODLE_PORT`/`SEBSERVER_PORT` in `.env` (and URLs in settings.yaml), `./run.sh down`, `./run.sh setup` |
+| **S00/S01** red | Service not up or wrong URL | `status`, check `moodle.url` / `sebserver.url`; the same address must work from a browser |
+| **S02** red | Plugin missing or incompatible with this Moodle | Check `docker/moodle/entrypoint.sh` output in the setup log; set `SEBSERVER_PLUGIN_REF` to a plugin version that supports your Moodle branch |
+| **S03** red | Token invalid / service not enabled | `./run.sh provision` |
+| **S20** red | Wrong SEB Server admin or API client | Fix `sebserver.admin_*`, `api_client_*` in settings; defaults fit only the demo setup |
+| **S20/S21/S22** "404 / path" | SEB Server API paths differ in your version | `./run.sh discover` → copy working paths into `sebserver.api_paths` |
+| **S21** red | SEB Server cannot reach Moodle | Both must use the same address. On Linux hosts check `extra_hosts` (override file written by `scripts/make_override.py`) |
+| **S22** red | No template / wrong name | Create it in SEB Server (see [01](01-quickstart.md)) or rename `exam_template_name` |
+| **S30** red + "element not found" | Moodle/plugin page differs | Update `config/selectors.yaml` ([04 F](04-customising.md)); view the failure screenshot in the report |
+| **S31** red | Exam never arrived in SEB Server | Assessment Tool inactive or wrong token; quiz close date in the past; wait longer (`timeouts.exam_import_seconds`) |
+| **S32** red | SEB Server has not pushed the restriction | Exam must be *running* in SEB Server; check the Assessment Tool and Moodle web-service log |
+| **S40** red | Quiz *not* blocked without SEB | Restriction not active (see S32) |
+| **S41/S42** red | Keys do not match | Mode `headers` vs `jsapi`; see "keys" below |
+| **S42** auto-login fails | Plugin's launch flow changed or time skew | Open the failure screenshot; compare with `docker/moodle` plugin version |
+| **S43** red | A teacher/admin was auto-logged-in | Security problem in the plugin configuration — treat seriously |
+| **S51** red | Unknown question type/layout | Add handling in `sebe2e/ui.py:answer_question` or simplify `course.pages` |
+| **S52** red | Submit dialog/grade differs | Update selectors `quiz_finish`, `quiz_submit`, `quiz_summary_finished`; check `expected_grade_max` |
+| **S60/S70** skipped | No real-client data | Normal; see [06](06-real-seb-clients.md) |
+| Report shows secrets? | Masked automatically | If you add new fields, mask them in `sebe2e/report.py` |
+
+## Keys (config key) in one minute
+Moodle compares a fingerprint from the browser with the fingerprint SEB Server pushed. If S41/S42 fail: (1) is S32 green (keys present)? (2) does the config SEB Server generated differ from the one the student downloads (re-save the exam in SEB Server)? (3) does the page URL differ (http vs https, host name, port)? The hash includes the **exact URL**.
+
+## SEB Server compose not found
+`scripts/make_override.py` could not find the SEB Server docker-compose file. Delete `docker/sebserver/upstream`, run `./run.sh setup` again; if the upstream repository changed its layout, check `docker/sebserver/upstream` for the compose file and adjust the paths in `scripts/make_override.py` / `run.sh` (`seb_compose`).
+
+## Start from scratch
+`./run.sh reset` (deletes all test data!) then `./run.sh setup`.
+
+## Asking for help
+Send: the `report.html`, `reports/service-logs/*.log`, and `state/moodle-setup.log`. Passwords are masked in the report.
+
+## Known unverified parts (be honest with yourself)
+First real run may need adjusting: selectors of the plugin's quiz-settings section, SEB Server API paths and the automatic Assessment-Tool creation, Moodle 5.x provisioning (`docker/moodle/provision.php`), plugin compatibility with the chosen Moodle branch.
+
+---
+*© 2026 [nexterday](https://github.com/nexterday) · MIT License*

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 250" width="1200" height="250" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="1200" height="250" rx="18" fill="#f8fafc" stroke="#e2e8f0"/>
+<g font-size="13" text-anchor="middle" fill="#0f172a">
+<g><rect x="20" y="40" width="130" height="64" rx="10" fill="#dcfce7" stroke="#16a34a"/><text x="85" y="66" font-weight="700">1 · Alive</text><text x="85" y="86">S00-S03 systems up</text></g>
+<g><rect x="170" y="40" width="130" height="64" rx="10" fill="#dcfce7" stroke="#16a34a"/><text x="235" y="66" font-weight="700">2 · Data</text><text x="235" y="86">S10 course + quiz</text></g>
+<g><rect x="320" y="40" width="130" height="64" rx="10" fill="#dbeafe" stroke="#3b82f6"/><text x="385" y="66" font-weight="700">3 · SEB Server</text><text x="385" y="86">S20-S22 API, template</text></g>
+<g><rect x="470" y="40" width="130" height="64" rx="10" fill="#ffedd5" stroke="#f97316"/><text x="535" y="66" font-weight="700">4 · Integration</text><text x="535" y="86">S30-S32 enable, lock</text></g>
+<g><rect x="620" y="40" width="130" height="64" rx="10" fill="#ede9fe" stroke="#8b5cf6"/><text x="685" y="66" font-weight="700">5 · Access</text><text x="685" y="86">S40-S43 gate, login</text></g>
+<g><rect x="770" y="40" width="130" height="64" rx="10" fill="#ede9fe" stroke="#8b5cf6"/><text x="835" y="66" font-weight="700">6 · The exam</text><text x="835" y="86">S50-S53 answer, submit</text></g>
+<g><rect x="920" y="40" width="130" height="64" rx="10" fill="#fae8ff" stroke="#c026d3"/><text x="985" y="66" font-weight="700">7 · Real SEB</text><text x="985" y="86">S60-S70 Win / macOS</text></g>
+<g stroke="#64748b" stroke-width="2"><path d="M150 72h20M300 72h20M450 72h20M600 72h20M750 72h20M900 72h20"/></g></g>
+<text x="20" y="150" font-size="15" fill="#334155">A stage that fails makes every stage that depends on it show "skipped" instead of a confusing second error.</text>
+<text x="20" y="180" font-size="15" fill="#334155">The report points to the FIRST broken stage and names the system: Moodle, SEB Server, the link between them, or the SEB client.</text>
+<text x="20" y="220" font-size="13" fill="#94a3b8">© 2026 nexterday · MIT</text>
+</svg>

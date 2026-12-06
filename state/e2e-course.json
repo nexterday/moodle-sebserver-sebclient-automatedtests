@@ -1,0 +1,45 @@
+{
+ "course": {
+  "fullname": "Analysis I (E2E)",
+  "shortname": "E2E101",
+  "quiz_name": "Probeklausur Analysis I",
+  "pages": [
+   [
+    "truefalse"
+   ],
+   [
+    "multichoice"
+   ],
+   [
+    "shortanswer",
+    "numerical"
+   ],
+   [
+    "essay"
+   ],
+   [
+    "multichoice",
+    "truefalse"
+   ]
+  ],
+  "expected_grade_max": 10.0
+ },
+ "users": {
+  "password": "Test-User-1!",
+  "teacher": {
+   "username": "teacher1",
+   "firstname": "Anna",
+   "lastname": "Schmidt"
+  },
+  "student": {
+   "username": "student1",
+   "firstname": "Lena",
+   "lastname": "Hoffmann"
+  },
+  "student2": {
+   "username": "student2",
+   "firstname": "Jonas",
+   "lastname": "Weber"
+  }
+ }
+}

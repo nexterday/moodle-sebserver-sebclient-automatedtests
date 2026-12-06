@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<defs><marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker></defs>
+<rect width="1200" height="520" rx="18" fill="#f8fafc" stroke="#e2e8f0"/>
+<g font-size="15" fill="#0f172a">
+<rect x="40" y="40" width="300" height="150" rx="14" fill="#fff7ed" stroke="#fb923c" stroke-width="2"/><text x="60" y="74" font-size="20" font-weight="700">Moodle 5.x</text><text x="60" y="102">+ plugin quizaccess_sebserver</text><text x="60" y="126">+ web service for SEB Server</text><text x="60" y="150">+ test course, quiz, users</text>
+<rect x="450" y="40" width="300" height="150" rx="14" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/><text x="470" y="74" font-size="20" font-weight="700">SEB Server</text><text x="470" y="102">Assessment Tool: Moodle</text><text x="470" y="126">Exam template, exam locking</text><text x="470" y="150">Admin REST API</text>
+<rect x="860" y="40" width="300" height="150" rx="14" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="2"/><text x="880" y="74" font-size="20" font-weight="700">SEB client</text><text x="880" y="102">Layer A: simulated (Docker)</text><text x="880" y="126">Layer B: real Windows / macOS</text><text x="880" y="150">JS API + request headers</text>
+<rect x="40" y="300" width="1120" height="170" rx="14" fill="#ecfeff" stroke="#06b6d4" stroke-width="2"/><text x="60" y="334" font-size="20" font-weight="700">Test runner (Docker container: Playwright + Python + pytest)</text>
+<text x="60" y="366">21 journey stages S00 - S70</text><text x="60" y="392">Recorder: steps, evidence, screenshots, logs</text><text x="60" y="418">Hints: plain-language explanation per failure</text>
+<text x="640" y="366">Self-contained HTML report</text><text x="640" y="392">reports/latest.html</text><text x="640" y="418">Per-system status + trend history</text></g>
+<g stroke="#475569" stroke-width="2.5" fill="none" marker-end="url(#ar)" font-size="13"><path d="M340 100 L448 100"/><path d="M450 140 L342 140"/><path d="M750 115 L858 115"/><path d="M1010 190 L1010 250 L200 250 L200 298" stroke-dasharray="6 5"/><path d="M200 192 L200 298"/><path d="M600 192 L600 298"/></g>
+<g font-size="13" fill="#334155"><text x="352" y="92">REST pull</text><text x="352" y="162">REST push</text><text x="760" y="106">config + keys</text><text x="560" y="240">tests drive the browser</text></g>
+</svg>
