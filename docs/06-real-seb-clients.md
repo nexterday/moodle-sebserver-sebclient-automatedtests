@@ -33,7 +33,7 @@ Copy those JSON files into `state/real-client-results/` of the machine that runs
 `sebserver_connection` may be `true`, `false` or `"unknown"`.
 
 ## Limits (be aware)
-* Not yet run on real machines by the author — expect small adjustments (SEB install paths, versions).
+* Not yet run on all versions (and OS) — expect small adjustments (SEB install paths, versions).
 * Fully automatic real-SEB clicking (UI automation) is intentionally not included: it is fragile and SEB blocks many automation tricks by design.
 
 ---
