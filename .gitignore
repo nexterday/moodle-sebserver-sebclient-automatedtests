@@ -1,0 +1,11 @@
+.env
+config/settings.yaml
+docker/sebserver/upstream/
+state/*
+!state/.gitkeep
+reports/*
+!reports/history.sample.json
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/

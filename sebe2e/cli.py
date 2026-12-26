@@ -3,7 +3,7 @@
     python -m sebe2e.cli test [pytest args]   run the journey and build the report
     python -m sebe2e.cli doctor               check settings and reachability, explain problems
     python -m sebe2e.cli discover             try SEB Server API paths and show what works
-    python -m sebe2e.cli provision-seb        create the Moodle link + template in SEB Server (best effort)
+    python -m sebe2e.cli provision-seb        create the link to Moodle and the exam template in SEB Server
     python -m sebe2e.cli report [run-folder]  rebuild report.html of the newest (or given) run
     python -m sebe2e.cli demo-report          make a SAMPLE report with made-up data
 """
@@ -15,6 +15,7 @@ import sys
 from pathlib import Path
 
 from . import config as cfgmod
+from .journey import JOURNEY
 from .report import write_report
 
 
@@ -48,15 +49,26 @@ def cmd_test(args: list[str]) -> int:
     p = sum(1 for s in stages if s["status"] == "passed")
     f = sum(1 for s in stages if s["status"] == "failed")
     k = sum(1 for s in stages if s["status"] in ("skipped", "notrun"))
+    # Every stage that was asked for has to run, except those that need a real SEB client.
+    needed = [s.id for s in JOURNEY if not s.real_client_only]
+    if args[:1] == ["--until"]:
+        needed = needed[:needed.index(args[1]) + 1] if args[1] in needed else needed
+    elif args:
+        needed = []
+    gaps = [i for i in needed if data["stages"].get(i, {}).get("status") != "passed"]
     print(f"\nResult: {p} passed, {f} failed, {k} skipped")
     print(f"Report: {out}")
     print(f"        (also reports/latest.html)")
-    return 1 if f else 0
+    if gaps and not f:
+        print(f"NOT COMPLETE: {', '.join(gaps)} did not run. The report names the reasons.")
+    return 1 if f or gaps else 0
 
 
 def cmd_doctor(_: list[str]) -> int:
     import requests
+    import urllib3
 
+    urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
     problems = 0
 
     def line(ok: bool, text: str, fix: str = "") -> None:
@@ -79,7 +91,8 @@ def cmd_doctor(_: list[str]) -> int:
         ("SEB Server", s.get("sebserver.url"), "Run './run.sh status'; check SEBSERVER_PORT in .env and './run.sh logs sebserver'."),
     ):
         try:
-            r = requests.get(url, timeout=10)
+            # The certificate of the built-in Moodle is home-made.
+            r = requests.get(url, timeout=10, verify=False)
             line(r.status_code < 500, f"{name} answers at {url} (HTTP {r.status_code})", fix)
         except Exception as exc:  # noqa: BLE001
             line(False, f"{name} is not reachable at {url}: {type(exc).__name__}", fix)
@@ -103,8 +116,8 @@ def cmd_discover(_: list[str]) -> int:
     except Exception as exc:  # noqa: BLE001
         print(f"  FAIL  login: {exc}\n        Check sebserver.api_client_id/secret and admin user/password in settings.yaml.")
         return 1
-    candidates = ["/admin-api/v1/info", "/admin-api/v1/lms-setup", "/admin-api/v1/exam", "/admin-api/v1/exam-template",
-                  "/admin-api/v1/institution", "/admin-api/v1/user-account", "/admin-api/v1/seb-client-config",
+    candidates = ["/admin-api/v1/lms-setup", "/admin-api/v1/exam", "/admin-api/v1/exam-template",
+                  "/admin-api/v1/institution", "/admin-api/v1/useraccount", "/admin-api/v1/client_configuration",
                   "/admin-api/v1/configuration-node", "/admin-api/v1/monitoring"]
     for path in candidates:
         try:
@@ -118,39 +131,48 @@ def cmd_discover(_: list[str]) -> int:
 
 
 def cmd_provision_seb(_: list[str]) -> int:
-    """Best effort: creates the Assessment Tool setup. SEB Server's GUI is the reference."""
-    import requests
-
-    from .clients import SebServer
+    """Creates the link to Moodle (Assessment Tool), an SEB configuration and the exam template in SEB Server."""
+    from .clients import ApiError, Moodle, SebServer
 
     s = cfgmod.load()
     api = SebServer(s)
-    try:
-        token = api.token()
-    except Exception as exc:  # noqa: BLE001
-        print(f"Cannot sign in to SEB Server: {exc}")
-        return 1
-    prov = json.loads((cfgmod.ROOT / s.get("moodle.state_file")).read_text(encoding="utf-8"))
+    prov = Moodle(s).provision
     name = s.get("sebserver.assessment_tool_name")
-    if api.find_by_name("lms_setup", name):
-        print(f"Assessment Tool '{name}' already exists - nothing to do.")
+    template = s.get("sebserver.exam_template_name")
+    try:
+        institution = api.entries("institution")[0]["id"]
+        tool = api.find_by_name("lms_setup", name)
+        if not tool:
+            tool = api.create("lms_setup", {
+                "institutionId": institution, "name": name, "lmsType": "MOODLE_PLUGIN", "lmsUrl": Moodle(s).api_base,
+                "lmsRestApiToken": prov["webservice"]["token"],
+                "lmsClientname": prov["webservice"]["username"], "lmsClientsecret": prov["webservice"]["password"]})
+            print(f"Created Assessment Tool '{name}'.")
+        # Only a tested setup can be switched on.
+        errors = api.get(f"{api.paths['lms_setup']}/test/{tool['id']}").get("errors", [])
+        if errors:
+            raise ApiError("SEB Server cannot use the web services of Moodle: "
+                           + "; ".join(f"{e.get('errorType')} {e.get('errorMessage')}" for e in errors))
+        if not tool.get("active"):
+            api.create(f"{api.paths['lms_setup']}/{tool['id']}/active", {})
+        print(f"Assessment Tool '{name}' is connected and active.")
+        if not api.find_by_name("exam_template", template):
+            config = f"{template} configuration"
+            node = api.find_by_name("configuration", config) or api.create("configuration", {
+                "institutionId": institution, "name": config, "type": "TEMPLATE", "templateId": 0,
+                "status": "READY_TO_USE", "owner": s.get("sebserver.admin_user")})
+            api.create("exam_template", {
+                "institutionId": institution, "name": template, "examType": "MANAGED", "configurationTemplateId": node["id"],
+                "supporter": s.get("sebserver.admin_user"), "institutionalDefault": "true", "lmsIntegration": "true"})
+        print(f"Exam template '{template}' is ready.")
         return 0
-    payload = {
-        "name": name, "lmsType": "MOODLE_PLUGIN", "lmsUrl": s.get("moodle.url"),
-        "lmsRestApiToken": prov["webservice"]["token"],
-        "lmsClientname": prov["webservice"]["username"], "lmsClientsecret": prov["webservice"]["password"],
-    }
-    r = requests.post(api.base + api.paths["lms_setup"], data=payload, timeout=30,
-                      headers={"Authorization": f"Bearer {token}"})
-    if r.status_code in (200, 201):
-        print(f"Created Assessment Tool '{name}'. Activate it in SEB Server (Assessment Tool Setup -> Activate) if needed.")
-        return 0
-    print(f"SEB Server did not accept the automatic setup (HTTP {r.status_code}).\n"
-          "That is normal if your SEB Server version differs. Do it by hand, it takes 3 minutes:\n"
-          "see docs/01-quickstart.md step 6 (Assessment Tool) and step 7 (Exam template).\n"
-          f"Values to type:\n  Name: {name}\n  Type: Moodle with SEB Server plugin\n  URL: {s.get('moodle.url')}\n"
-          f"  Username: {prov['webservice']['username']}\n  Password: {prov['webservice']['password']}\n  (or Token: {prov['webservice']['token']})")
-    return 1
+    except ApiError as exc:
+        print(f"The automatic setup of SEB Server stopped: {exc}\n"
+              "Other versions of SEB Server may need other values. You can do it by hand in about 5 minutes,\n"
+              "see 'If the link or the template is missing' in docs/01-quickstart.md. Values to type:\n"
+              f"  Name: {name}\n  Type: Moodle with SEB Server plugin\n  URL: {Moodle(s).api_base}\n"
+              f"  User, password and token: {s.get('moodle.state_file')}\n  Exam template: {template}")
+        return 1
 
 
 def cmd_report(args: list[str]) -> int:

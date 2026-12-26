@@ -35,11 +35,11 @@ See `tests/test_40_student_flow.py`: `new_seb_context(pw_browser, suffix, config
 ```bash
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt && playwright install chromium
-python -m sebe2e.cli test -k S42        # use settings.yaml URLs reachable from your machine, e.g. http://localhost:8000
+python -m sebe2e.cli test --until S42        # the host name in settings.yaml must also work on your machine: add "127.0.0.1 host.docker.internal" to its hosts file
 ```
 
 ## Check the kit itself
-`./run.sh selftest` (fake stack) and `python -m pytest selftest/test_units.py`. Add a deliberate-failure flag in `selftest/mock_stack.py` (`--break no_import` is an example) to prove a new check can fail.
+`./run.sh selftest` (fake stack) and `python -m pytest selftest/test_units.py`. A new check should be able to fail: add a flag in `selftest/mock_stack.py`. Two exist: `--break no_import` (the exam never reaches SEB Server, S31 fails) and `--break admin_login` (administrators are signed in automatically, S43 fails).
 
 ---
 *© 2026 [nexterday](https://github.com/nexterday) · MIT License*

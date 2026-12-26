@@ -14,7 +14,7 @@ After any change run `./run.sh test` again. Nothing needs rebuilding unless note
 `.env` → `MOODLE_BRANCH=MOODLE_500_STABLE` → `./run.sh reset` → `./run.sh setup`.
 
 ## D. Another SEB Server version
-`.env` → `SEBSERVER_VERSION=2.2.1` (or tag) → `./run.sh down`, `./run.sh setup`.
+`.env` → `SEBSERVER_SETUP_REF` = a tag of [seb-server-setup](https://github.com/SafeExamBrowser/seb-server-setup/tags) → `./run.sh reset` → delete `docker/sebserver/upstream` → `./run.sh setup`. The kit was written against SEB Server 2.2; for 3.0 expect to adjust `sebserver.api_paths`.
 
 ## E. Slower computer
 Raise `timeouts.*`. Watch the browser: `browser.headless: false`, `slow_mo_ms: 300` (run the test on your own machine with Python, see [05](05-adding-tests.md#running-without-docker)).

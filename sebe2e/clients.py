@@ -19,6 +19,8 @@ class ApiError(Exception):
 class Moodle:
     def __init__(self, cfg: Settings):
         self.base = cfg.get("moodle.url").rstrip("/")
+        # Address for programs: the certificate of the built-in Moodle is home-made, so only browsers use HTTPS there.
+        self.api_base = cfg.get("moodle.internal_url", "").rstrip("/") or self.base
         self.timeout = cfg.get("timeouts.http_seconds", 20)
         self.cfg = cfg
         self._provision: dict[str, Any] | None = None
@@ -37,12 +39,12 @@ class Moodle:
         return self._provision
 
     def get(self, path: str, **kw: Any) -> requests.Response:
-        return requests.get(self.base + path, timeout=self.timeout, allow_redirects=kw.pop("allow_redirects", True), **kw)
+        return requests.get(self.api_base + path, timeout=self.timeout, allow_redirects=kw.pop("allow_redirects", True), **kw)
 
     def ws(self, function: str, token: str | None = None, **params: Any) -> Any:
         token = token or self.provision["webservice"]["token"]
         data = {"wstoken": token, "wsfunction": function, "moodlewsrestformat": "json", **params}
-        r = requests.post(f"{self.base}/webservice/rest/server.php", data=data, timeout=self.timeout)
+        r = requests.post(f"{self.api_base}/webservice/rest/server.php", data=data, timeout=self.timeout)
         r.raise_for_status()
         body = r.json()
         if isinstance(body, dict) and body.get("exception"):
@@ -50,7 +52,7 @@ class Moodle:
         return body
 
     def user_token(self, username: str, password: str, service: str = "moodle_mobile_app") -> str:
-        r = requests.post(f"{self.base}/login/token.php", timeout=self.timeout,
+        r = requests.post(f"{self.api_base}/login/token.php", timeout=self.timeout,
                           data={"username": username, "password": password, "service": service})
         body = r.json()
         if "token" not in body:
@@ -79,7 +81,9 @@ class SebServer:
         "lms_setup": "/admin-api/v1/lms-setup",
         "exam": "/admin-api/v1/exam",
         "exam_template": "/admin-api/v1/exam-template",
-        "info": "/admin-api/v1/info",
+        "client_connection": "/admin-api/v1/seb-client-connection",
+        "institution": "/admin-api/v1/institution",
+        "configuration": "/admin-api/v1/configuration-node",
     }
 
     def __init__(self, cfg: Settings):
@@ -110,10 +114,24 @@ class SebServer:
     def get(self, path_key_or_path: str, **params: Any) -> Any:
         path = self.paths.get(path_key_or_path, path_key_or_path)
         r = requests.get(self.base + path, params=params or None, timeout=self.timeout,
-                         headers={"Authorization": f"Bearer {self.token()}"})
+                         headers={"Authorization": f"Bearer {self.token()}",
+                                  # SEB Server refuses requests without it, also those that only read.
+                                  "Content-Type": "application/x-www-form-urlencoded"})
         if r.status_code != 200:
             raise ApiError(f"GET {path} -> {r.status_code}: {r.text[:200]}")
         return r.json()
+
+    def create(self, path_key_or_path: str, values: dict[str, Any]) -> dict[str, Any]:
+        path = self.paths.get(path_key_or_path, path_key_or_path)
+        r = requests.post(self.base + path, data=values, timeout=self.timeout,
+                          headers={"Authorization": f"Bearer {self.token()}",
+                                   "Content-Type": "application/x-www-form-urlencoded"})
+        if r.status_code not in (200, 201):
+            raise ApiError(f"POST {path} -> {r.status_code}: {r.text[:200]}")
+        return r.json()
+
+    def entries(self, path_key_or_path: str) -> list[dict[str, Any]]:
+        return self._entries(self.get(path_key_or_path, page_size=100))
 
     @staticmethod
     def _entries(body: Any) -> list[dict[str, Any]]:
@@ -126,7 +144,7 @@ class SebServer:
         return []
 
     def find_by_name(self, key: str, name: str) -> dict[str, Any] | None:
-        for entry in self._entries(self.get(key)):
+        for entry in self.entries(key):
             if name.lower() in json.dumps(entry, ensure_ascii=False).lower():
                 return entry
         return None
@@ -144,5 +162,58 @@ class SebServer:
         return None
 
 
+class SebClient:
+    """The part of Safe Exam Browser that talks to SEB Server: sign in, choose the exam, get its configuration, report back.
+
+    The file a student downloads from Moodle holds the address of SEB Server and the account for this exchange."""
+
+    def __init__(self, connection: dict[str, Any], timeout: int = 20):
+        self.settings = connection["sebServerConfiguration"]
+        self.base = connection["sebServerURL"].rstrip("/")
+        self.timeout = timeout
+        found = requests.get(self.base + self.settings["apiDiscovery"], timeout=timeout)
+        if found.status_code != 200:
+            raise ApiError(f"GET {self.settings['apiDiscovery']} -> {found.status_code}: {found.text[:200]}")
+        self.paths = {e["name"]: e["location"] for v in found.json()["api-versions"] for e in v["endpoints"]}
+        r = requests.post(self.base + self.paths["access-token-endpoint"], timeout=timeout,
+                          auth=(self.settings["clientName"], self.settings["clientSecret"]),
+                          data={"grant_type": "client_credentials", "scope": "read write"})
+        if r.status_code != 200:
+            raise ApiError(f"SEB Server refused the account of the SEB client: {r.status_code} {r.text[:200]}")
+        self.headers = {"Authorization": f"Bearer {r.json()['access_token']}",
+                        "Content-Type": "application/x-www-form-urlencoded"}
+        self.browser_exam_key = ""
+
+    def _call(self, method: str, endpoint: str, **kw: Any) -> requests.Response:
+        r = requests.request(method, self.base + self.paths[endpoint], headers=self.headers, timeout=self.timeout, **kw)
+        if r.status_code not in (200, 204):
+            raise ApiError(f"{method} {self.paths[endpoint]} -> {r.status_code}: {r.text[:200]}")
+        return r
+
+    def connect(self) -> dict[str, Any]:
+        """Announce the client and return the exam it is meant for: examId, name and url."""
+        exam = self.settings.get("exam", "")
+        r = self._call("POST", "seb-handshake-endpoint", data={
+            "institutionId": self.settings["institution"], "examId": exam, "client_id": "E2E-Simulator",
+            "seb_os_name": "Simulator", "seb_version": "3.9.0", "seb_machine_name": "e2e"})
+        self.headers["SEBConnectionToken"] = r.headers["SEBConnectionToken"]
+        self.browser_exam_key = r.headers.get("SEBServerBEK", "")
+        exams = [e for e in r.json() if not exam or str(e["examId"]) == str(exam)]
+        if not exams:
+            raise ApiError(f"SEB Server offers no running exam to this client (expected exam {exam or 'any'}).")
+        return exams[0]
+
+    def exam_config(self, exam_id: str) -> bytes:
+        return self._call("GET", "seb-configuration-endpoint", params={"examId": exam_id}).content
+
+    def started(self, exam_id: str, user: str) -> None:
+        """What SEB does once the exam page is open: name the person, then send the first sign of life."""
+        self._call("PUT", "seb-handshake-endpoint", data={"examId": exam_id, "seb_user_session_id": user})
+        self._call("POST", "seb-ping-endpoint", data={"timestamp": int(time.time() * 1000), "ping-number": 1})
+
+    def quit(self) -> None:
+        self._call("DELETE", "seb-handshake-endpoint")
+
+
 def mask(text: str) -> str:
-    return re.sub(r"(?i)(token|secret|password)=([^&\s]+)", r"\1=••••••", text)
+    return re.sub(r"(?i)(token|secret|password|key)=([^&\s]+)", r"\1=••••••", text)

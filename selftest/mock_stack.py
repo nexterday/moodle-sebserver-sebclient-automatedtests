@@ -10,6 +10,7 @@ Copyright (c) 2026 nexterday (https://github.com/nexterday) - MIT License.
 from __future__ import annotations
 
 import base64
+import gzip
 import hashlib
 import html
 import json
@@ -23,7 +24,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from sebe2e.sebcrypto import config_key, request_hash  # noqa: E402
+from sebe2e.sebcrypto import request_hash  # noqa: E402
 
 USERS = {"admin": ("Admin-Test-1!", 2, "admin"), "teacher1": ("Test-User-1!", 3, "teacher"),
          "student1": ("Test-User-1!", 4, "student"), "student2": ("Test-User-1!", 5, "student"),
@@ -32,7 +33,7 @@ QUESTIONS = [["truefalse"], ["multichoice"], ["shortanswer", "numerical"], ["ess
 CMID, QUIZ_ID, COURSE_ID = 2, 1, 1
 TOKEN = "mocktoken0123456789"
 
-STATE = {"sessions": {}, "seb_enabled": False, "exam": None, "valid_keys": {}, "answers": {}, "attempt": None,
+STATE = {"sessions": {}, "seb_enabled": False, "exam": None, "valid_keys": {}, "login_keys": {}, "clients": {}, "answers": {}, "attempt": None,
          "finished": False, "break": set()}
 LOCK = threading.Lock()
 BASE = {"moodle": "", "seb": ""}
@@ -40,13 +41,20 @@ BASE = {"moodle": "", "seb": ""}
 
 def page(title, body, uid=0):
     return (f"<!doctype html><html><head><meta charset=utf-8><title>{html.escape(title)} | Moodle (mock)</title>"
-            f"<script>window.M={{cfg:{{userId:{uid}}}}};</script></head><body><div class=moodle>Moodle {body}</div></body></html>")
+            f"<script>window.M={{cfg:{{\"wwwroot\":{json.dumps(BASE['moodle'])},userId:{uid}}}}};</script></head><body><div class=moodle>Moodle {body}</div></body></html>")
 
 
-def seb_config_for(user):
-    start = f"{BASE['moodle']}/mod/quiz/accessrule/sebserver/autologin.php?u={user}"
-    return {"originatorVersion": "SEB_Server_Mock", "startURL": start, "sendBrowserExamKey": True,
-            "URLFilterEnable": False, "quitURL": f"{BASE['moodle']}/mod/quiz/quit.php"}
+# SEB Server gives this key to its clients and to Moodle.
+BROWSER_EXAM_KEY = hashlib.sha256(b"mock exam").hexdigest()
+CONFIG_FILE = "/pluginfile.php/16/quizaccess_sebserver/SEBServerSettings.seb"
+AUTOLOGIN = "/mod/quiz/accessrule/sebserver/sebclientautologin.php"
+
+
+def connection_file():
+    """The file students download: it only names SEB Server. The real one is packed in the same way."""
+    data = plistlib.dumps({"sebMode": 1, "sebServerURL": BASE["seb"], "sebServerConfiguration": {
+        "institution": "1", "exam": "1", "clientName": "test", "clientSecret": "test", "apiDiscovery": "/exam-api/discovery"}})
+    return gzip.compress(b"plnd" + gzip.compress(data))
 
 
 class MoodleHandler(BaseHTTPRequestHandler):
@@ -84,7 +92,7 @@ class MoodleHandler(BaseHTTPRequestHandler):
 
     def seb_ok(self):
         """Is the request from a (simulated) SEB with a key we handed out?"""
-        got = self.headers.get("X-SafeExamBrowser-ConfigKeyHash", "")
+        got = self.headers.get("X-SafeExamBrowser-RequestHash", "")
         url = self.full_url().split("#")[0]
         return any(request_hash(url, k) == got for k in STATE["valid_keys"])
 
@@ -117,19 +125,15 @@ class MoodleHandler(BaseHTTPRequestHandler):
                 "<input type=submit id=id_submitbutton value='Save and display'></form>", uid))
         if u.path == "/mod/quiz/view.php":
             return self.quiz_view(me, uid, role)
-        if u.path == "/mod/quiz/accessrule/sebserver/config.php":
+        if u.path == CONFIG_FILE:
             if not me:
                 return self.redirect("/login/index.php")
-            cfg = seb_config_for(me)
-            STATE["valid_keys"][config_key(cfg)] = me
-            return self.send(200, plistlib.dumps(cfg), "application/seb")
-        if u.path == "/mod/quiz/accessrule/sebserver/autologin.php":
-            who = q.get("u", "")
-            if not self.seb_ok():
-                return self.send(403, page("Blocked", "This quiz requires Safe Exam Browser (quizaccess_seb)"))
-            if who in USERS and USERS[who][2] == "student":
-                return self.redirect(f"/mod/quiz/view.php?id={CMID}", self.login_as(who))
-            return self.redirect("/login/index.php")   # privileged: no auto-login
+            return self.send(200, connection_file(), "application/seb", {"Content-Disposition": "attachment"})
+        if u.path == AUTOLOGIN:
+            who = STATE["login_keys"].pop(q.get("key"), None)
+            if not who or (USERS[who][2] == "admin" and "admin_login" not in STATE["break"]):
+                return self.send(200, "Automatic login is not allowed for site administrators.")
+            return self.redirect(CONFIG_FILE, self.login_as(who))
         if u.path == "/mod/quiz/attempt.php":
             return self.attempt_page(me, uid, int(q.get("page", 0)))
         if u.path == "/mod/quiz/summary.php":
@@ -142,23 +146,30 @@ class MoodleHandler(BaseHTTPRequestHandler):
                 "</div></div>", uid))
         if u.path == "/mod/quiz/review.php":
             return self.send(200, page("Review", "<table class='generaltable quizreviewsummary'><tr><td>State</td><td>Finished</td></tr>"
-                                       "<tr><td>Grade</td><td>8.00 out of 10.00</td></tr></table>"
-                                       f"<a href='{BASE['moodle']}/mod/quiz/quit.php'>Exit Safe Exam Browser</a>", uid))
+                                       "<tr><td>Grade</td><td>8.00 out of 10.00</td></tr></table>", uid))
         return self.send(404, page("Not found", "no such page"))
+
+    @staticmethod
+    def seb_links(me):
+        key = hashlib.md5(f"{me}{len(STATE['login_keys'])}".encode()).hexdigest()
+        STATE["login_keys"][key] = me
+        host = BASE["moodle"].split("://")[1]
+        return (f"<a id=id_launchsebserverconfigfile href='seb://{host}{AUTOLOGIN}?key={key}'>Launch SEB Server configuration</a> "
+                f"<a id=id_downloadsebserverconfigfile href='{CONFIG_FILE}'>Download SEB Server configuration file</a>")
 
     def quiz_view(self, me, uid, role):
         if not me:
             return self.redirect("/login/index.php")
         locked = STATE["seb_enabled"] and role == "student" and not self.seb_ok()
         if locked:
-            cfgurl = "/mod/quiz/accessrule/sebserver/config.php"
             return self.send(200, page("Quiz", "<h1>Probeklausur Analysis I</h1><div class=alert>This quiz requires the use of "
                                        "Safe Exam Browser.</div>"
-                                       f"<a href='sebs://moodle.test/launch'>Start Safe Exam Browser</a> "
-                                       f"<a href='{cfgurl}'>Download SEB Server configuration file</a>", uid))
+                                       + self.seb_links(me), uid))
         extra = ""
         if role in ("teacher", "admin") and STATE["seb_enabled"]:
-            extra = "<a href='/mod/quiz/accessrule/sebserver/config.php'>Download SEB Server configuration file</a>"
+            extra = self.seb_links(me)
+        if role == "student" and STATE["finished"]:
+            extra = f"<a href='{BASE['moodle']}/mod/quiz/quit.php'>Exit Safe Exam Browser</a>"
         return self.send(200, page("Quiz", f"<h1>Probeklausur Analysis I</h1>{extra}<form method=post action=/mod/quiz/startattempt.php>"
                                    "<button type=submit>Attempt quiz</button></form>", uid))
 
@@ -201,11 +212,9 @@ class MoodleHandler(BaseHTTPRequestHandler):
         if u.path == "/course/modedit.php":
             STATE["seb_enabled"] = data.get("sebserver_enabled") == "1"
             if STATE["seb_enabled"] and "no_import" not in STATE["break"]:
-                STATE["exam"] = {"id": 1, "name": "Probeklausur Analysis I", "status": "RUNNING"}
-                # SEB Server pushes the keys to Moodle once the exam runs.
-                for who, (_, _, role) in USERS.items():
-                    if role in ("student", "teacher", "admin"):
-                        STATE["valid_keys"][config_key(seb_config_for(who))] = who
+                STATE["exam"] = {"id": 1, "quizName": "E2E101 : Probeklausur Analysis I", "status": "RUNNING"}
+                # SEB Server pushes the key to Moodle once the exam runs.
+                STATE["valid_keys"][BROWSER_EXAM_KEY] = 1
             return self.redirect("/my/")
         if u.path == "/mod/quiz/startattempt.php":
             STATE["attempt"] = 1
@@ -234,6 +243,10 @@ class MoodleHandler(BaseHTTPRequestHandler):
         fn = d.get("wsfunction")
         if d.get("wstoken") != TOKEN and not str(d.get("wstoken", "")).startswith("user-"):
             return self.send(200, json.dumps({"exception": "moodle_exception", "errorcode": "invalidtoken", "message": "Invalid token"}), "application/json")
+        # The token of the plugin's service opens only its own functions.
+        if d.get("wstoken") == TOKEN and not str(fn).startswith(("quizaccess_sebserver_", "core_webservice_get_site_info")):
+            return self.send(200, json.dumps({"exception": "webservice_access_exception", "errorcode": "accessexception",
+                                              "message": "Access control exception"}), "application/json")
         funcs = ["core_webservice_get_site_info", "quizaccess_sebserver_get_exams", "quizaccess_sebserver_set_restriction",
                  "quizaccess_sebserver_get_restriction"]
         if fn == "core_webservice_get_site_info":
@@ -249,7 +262,11 @@ class MoodleHandler(BaseHTTPRequestHandler):
         elif fn == "mod_quiz_get_user_attempts":
             out = {"attempts": [{"id": 1, "state": "finished" if STATE["finished"] else "inprogress"}] if STATE["attempt"] else []}
         elif fn == "quizaccess_sebserver_get_restriction":
-            out = {"browser_keys": [], "config_keys": list(STATE["valid_keys"].keys())[:1] if STATE["seb_enabled"] else []}
+            if d.get("quizid") != str(QUIZ_ID):
+                out = {"exception": "invalid_parameter_exception", "errorcode": "invalidparameter", "message": "quizid"}
+            else:
+                keys = list(STATE["valid_keys"].keys())[:1] if STATE["seb_enabled"] else []
+                out = {"data": [{"quizid": QUIZ_ID, "browserkeys": keys, "configkeys": []}], "warnings": []}
         else:
             out = {"exception": "moodle_exception", "errorcode": "invalidfunction", "message": fn}
         return self.send(200, json.dumps(out), "application/json")
@@ -259,11 +276,13 @@ class SebHandler(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
-    def send(self, code, obj, ctype="application/json"):
-        data = obj.encode() if isinstance(obj, str) else json.dumps(obj).encode()
+    def send(self, code, obj, ctype="application/json", headers=None):
+        data = obj if isinstance(obj, bytes) else obj.encode() if isinstance(obj, str) else json.dumps(obj).encode()
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(data)))
+        for k, v in (headers or {}).items():
+            self.send_header(k, v)
         self.end_headers()
         self.wfile.write(data)
 
@@ -271,9 +290,22 @@ class SebHandler(BaseHTTPRequestHandler):
         p = urlparse(self.path).path
         if p == "/":
             return self.send(200, "<html>SEB Server (mock)</html>", "text/html")
+        if p == "/exam-api/discovery":
+            paths = {"access-token-endpoint": "/oauth/token", "seb-handshake-endpoint": "/exam-api/v1/handshake",
+                     "seb-configuration-endpoint": "/exam-api/v1/examconfig", "seb-ping-endpoint": "/exam-api/v1/sebping"}
+            return self.send(200, {"api-versions": [{"name": "v1", "endpoints": [
+                {"name": name, "location": path} for name, path in paths.items()]}]})
+        if p == "/exam-api/v1/examconfig" and self.client():
+            return self.send(200, plistlib.dumps({"allowQuit": True, "quitURL": f"{BASE['moodle']}/mod/quiz/quit.php"}), "application/xml")
         auth = self.headers.get("Authorization", "")
         if auth != "Bearer seb-mock-token":
             return self.send(401, {"error": "unauthorized"})
+        if p == "/admin-api/v1/seb-client-connection":
+            return self.send(200, {"content": list(STATE["clients"].values())})
+        if self.headers.get("Content-Type") != "application/x-www-form-urlencoded":
+            return self.send(415, {"error": "unsupported media type"})
+        if p == "/admin-api/v1/lms-setup/test/1":
+            return self.send(200, {"lmsType": "MOODLE_PLUGIN", "errors": []})
         if p == "/admin-api/v1/lms-setup":
             return self.send(200, {"content": [{"id": 1, "name": "Moodle E2E", "lmsType": "MOODLE_PLUGIN", "active": True}]})
         if p == "/admin-api/v1/exam-template":
@@ -282,11 +314,43 @@ class SebHandler(BaseHTTPRequestHandler):
             return self.send(200, {"content": [STATE["exam"]] if STATE["exam"] else []})
         return self.send(404, {"error": "not found"})
 
+    def form(self):
+        n = int(self.headers.get("Content-Length", 0))
+        return {k: v[0] for k, v in parse_qs(self.rfile.read(n).decode()).items()}
+
+    def client(self):
+        """The simulated SEB that sends this request, if it has introduced itself."""
+        return STATE["clients"].get(self.headers.get("SEBConnectionToken", ""))
+
+    def do_PUT(self):
+        d, client = self.form(), self.client()
+        if urlparse(self.path).path == "/exam-api/v1/handshake" and client:
+            client.update(status="ACTIVE", examUserSessionId=d.get("seb_user_session_id"))
+            return self.send(200, "")
+        return self.send(404, "")
+
+    def do_DELETE(self):
+        self.form()
+        if urlparse(self.path).path == "/exam-api/v1/handshake" and self.client():
+            self.client()["status"] = "CLOSED"
+            return self.send(200, "")
+        return self.send(404, "")
+
     def do_POST(self):
+        d = self.form()
+        if urlparse(self.path).path == "/exam-api/v1/sebping" and self.client():
+            return self.send(204, "")
+        if urlparse(self.path).path == "/exam-api/v1/handshake" and self.headers.get("Authorization") == "Bearer client-token":
+            token = f"connection-{len(STATE['clients'])}"
+            STATE["clients"][token] = {"connectionToken": token, "status": "CONNECTION_REQUESTED", "seb_info": d.get("seb_version")}
+            exams = [{"examId": "1", "name": STATE["exam"]["quizName"], "url": f"{BASE['moodle']}/mod/quiz/view.php?id={CMID}"}]
+            return self.send(200, exams, headers={"SEBConnectionToken": token, "SEBServerBEK": BROWSER_EXAM_KEY})
         if urlparse(self.path).path == "/oauth/token":
             basic = base64.b64decode(self.headers.get("Authorization", "Basic ")[6:] or b"").decode(errors="ignore")
             if basic == "guiClient:somePW":
                 return self.send(200, {"access_token": "seb-mock-token", "token_type": "bearer"})
+            if basic == "test:test":
+                return self.send(200, {"access_token": "client-token", "token_type": "bearer"})
         return self.send(401, {"error": "invalid_grant"})
 
 

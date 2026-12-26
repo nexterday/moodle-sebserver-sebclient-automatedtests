@@ -11,6 +11,19 @@ LOG="$STATE/moodle-setup.log"
 mkdir -p "$STATE" "$DATA"
 log() { echo "[$(date +%H:%M:%S)] $*" | tee -a "$LOG"; }
 
+# Moodle 5.1+ serves from /public, older from the root. The settings of Apache are part of the container and not of the
+# volumes, so they are written at every start: "./run.sh down" removes the container.
+configure_apache() {
+  if [ -d "$WWW/public" ]; then DOCROOT="$WWW/public"; else DOCROOT="$WWW"; fi
+  sed -ri "s#DocumentRoot .*#DocumentRoot $DOCROOT#" /etc/apache2/sites-available/000-default.conf
+  grep -q "Directory $DOCROOT>" /etc/apache2/apache2.conf || cat >> /etc/apache2/apache2.conf <<APACHE
+<Directory $DOCROOT>
+  AllowOverride All
+  Require all granted
+</Directory>
+APACHE
+}
+
 if [ ! -f "$STATE/moodle-ready" ]; then
   rm -f "$STATE/moodle-ready"
   log "First start: installing Moodle ($MOODLE_BRANCH). This takes several minutes."
@@ -20,21 +33,14 @@ if [ ! -f "$STATE/moodle-ready" ]; then
     git clone --depth 1 --branch "$MOODLE_BRANCH" https://github.com/moodle/moodle.git "$WWW"
   fi
 
-  # Moodle 5.1+ serves from /public, older from the root.
-  if [ -d "$WWW/public" ]; then DOCROOT="$WWW/public"; else DOCROOT="$WWW"; fi
+  configure_apache
   PLUGIN_PARENT="$DOCROOT/mod/quiz/accessrule"
   log "Document root: $DOCROOT"
-  sed -ri "s#DocumentRoot .*#DocumentRoot $DOCROOT#" /etc/apache2/sites-available/000-default.conf
-  grep -q "Directory $DOCROOT" /etc/apache2/apache2.conf || cat >> /etc/apache2/apache2.conf <<APACHE
-<Directory $DOCROOT>
-  AllowOverride All
-  Require all granted
-</Directory>
-APACHE
 
   if [ ! -d "$WWW/vendor" ]; then
     log "Installing PHP dependencies (composer)"
-    (cd "$WWW" && composer install --no-dev --classmap-authoritative --no-interaction)
+    # With the development packages: the question generators of Moodle need PHPUnit.
+    (cd "$WWW" && composer install --optimize-autoloader --no-interaction)
   fi
 
   if [ ! -d "$PLUGIN_PARENT/sebserver" ]; then
@@ -53,6 +59,10 @@ APACHE
       --fullname="SEB E2E Moodle" --shortname="E2E" \
       --adminuser=admin --adminpass="$MOODLE_ADMIN_PASSWORD" --adminemail=admin@example.test \
       --agree-license --non-interactive
+    # Browsers come through the HTTPS proxy, SEB Server and the tests directly over HTTP.
+    sed -i "s#^require_once.*setup.php.*#\$CFG->sslproxy = true;\n\$CFG->reverseproxy = true;\n&#" "$WWW/config.php"
+    # The installer runs as root and keeps the file to itself, but Apache has to read it.
+    chown www-data:www-data "$WWW/config.php"
   else
     log "config.php exists; upgrading database"
     php "$WWW/admin/cli/upgrade.php" --non-interactive || true
@@ -61,7 +71,7 @@ APACHE
   # Moodle refuses to call hosts like host.docker.internal (private network) unless allowed.
   # Needed because the SEB Server plugin talks to SEB Server from Moodle.
   php "$WWW/admin/cli/cfg.php" --name=curlsecurityblockedhosts --set="" || true
-  php "$WWW/admin/cli/cfg.php" --name=curlsecurityallowedport --set="$(printf '80\n443\n8080\n8000\n%s' "${SEBSERVER_PORT:-8080}")" || true
+  php "$WWW/admin/cli/cfg.php" --name=curlsecurityallowedport --set="$(printf '80\n443\n8443\n8080\n8000\n%s' "${SEBSERVER_PORT:-8080}")" || true
 
   log "Provisioning users, course, quiz and web service"
   php /opt/provision.php 2>&1 | tee -a "$LOG"
@@ -69,6 +79,8 @@ APACHE
   chown -R www-data:www-data "$DATA"
   touch "$STATE/moodle-ready"
   log "Moodle is ready."
+else
+  configure_apache
 fi
 
 exec "$@"

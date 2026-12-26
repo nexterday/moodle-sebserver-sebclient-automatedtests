@@ -1,7 +1,6 @@
 """Stages S20-S22: SEB Server itself, and its link to Moodle."""
 import pytest
 
-from sebe2e.clients import ApiError
 
 
 @pytest.mark.stage("S20")
@@ -18,9 +17,8 @@ def test_assessment_tool_connected(ev, sebserver, settings):
     with ev.step(f"Find the Assessment Tool setup '{name}'"):
         entry = sebserver.find_by_name("lms_setup", name)
     assert entry, (f"No Assessment Tool (LMS) setup called '{name}' in SEB Server. "
-                   "Create it (docs/01-quickstart.md, step 6) or run ./run.sh provision-seb.")
-    text = str(entry)
-    ev.evidence("setup entry", text[:300])
+                   "Create it (docs/01-quickstart.md, step 3) or run ./run.sh provision-seb.")
+    ev.evidence("setup entry", f"{entry.get('id')}: {entry.get('name')}, {entry.get('lmsUrl', '')}")
     with ev.step("It is active and of type Moodle with plugin"):
         active = entry.get("active", entry.get("isActive", True))
         assert active in (True, "true", 1), "The setup exists but is not activated."
@@ -28,6 +26,9 @@ def test_assessment_tool_connected(ev, sebserver, settings):
         if lms_type:
             ev.evidence("type", lms_type)
             assert "MOODLE" in lms_type.upper(), f"Setup type is '{lms_type}', expected a Moodle type."
+    with ev.step("SEB Server's own test of the connection passes"):
+        errors = sebserver.get(f"{sebserver.paths['lms_setup']}/test/{entry['id']}").get("errors", [])
+        assert not errors, f"SEB Server cannot use the web services of Moodle: {errors}"
 
 
 @pytest.mark.stage("S22")
