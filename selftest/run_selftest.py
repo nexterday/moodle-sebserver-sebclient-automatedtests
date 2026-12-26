@@ -18,6 +18,8 @@ def main() -> int:
     mock_stack.start(break_flags=flags)
     mock_stack.provision_file(ROOT / "state" / "selftest-provision.json")
     os.environ.update({
+        # Works in a fresh clone, and own settings cannot change the result.
+        "SEBE2E_CONFIG": str(Path(__file__).resolve().parents[1] / "config" / "settings.example.yaml"),
         "SEBE2E_MOODLE__URL": mock_stack.BASE["moodle"],
         "SEBE2E_MOODLE__INTERNAL_URL": "",
         "SEBE2E_SEBSERVER__URL": mock_stack.BASE["seb"],
