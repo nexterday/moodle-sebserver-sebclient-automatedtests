@@ -1,0 +1,28 @@
+name: Something does not work
+description: Setup stops, or a stage fails although the exam works.
+body:
+  - type: input
+    id: stage
+    attributes:
+      label: First red stage, or the step of the setup
+    validations:
+      required: true
+  - type: textarea
+    id: text
+    attributes:
+      label: Error text and hint from the report
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      description: Moodle, plugin, SEB Server, operating system. Built-in servers or your own?
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Last lines of "./run.sh logs moodle" or "./run.sh logs sebserver"
+      description: Remove names, addresses and passwords of real people and servers.
+      render: text

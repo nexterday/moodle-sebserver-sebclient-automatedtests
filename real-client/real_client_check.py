@@ -4,7 +4,7 @@
 A real SEB locks the computer, so a script cannot safely click inside it. Instead:
   * YOU (or a colleague) do the student part by hand, exactly like a real student;
   * this script checks every back-end fact automatically and writes the result file
-    that the main test run turns into stages S60 and S70 of the report.
+    that the main test run turns into stage S70 of the report.
 
 Steps it performs:
   1. checks that SEB is installed and finds its version
@@ -123,18 +123,13 @@ This script is watching Moodle and SEB Server and will report automatically.
     else:
         return finish(False, f"Timed out waiting for a finished attempt (last state: {state_seen}).")
 
-    # Did SEB Server see the client? The endpoint differs between SEB Server versions, so it is
-    # optional: set sebserver.api_paths.client_connections in config/settings.yaml (use {exam_id}).
-    # Without it the result stays "unknown" (the test does not fail on unknown).
+    # Did SEB Server see the client? Without an answer the result stays "unknown", which is not a failure.
     try:
-        path_tpl = s.get("sebserver.api_paths.client_connections", "")
         exam = seb.find_by_name("exam", s.get("course.quiz_name"))
-        if path_tpl and exam:
-            conns = seb._entries(seb.get(path_tpl.replace("{exam_id}", str(exam.get("id")))))
-            result["sebserver_connection"] = bool(conns)
-            print(f"  SEB Server lists {len(conns)} client connection(s) for the exam")
-        else:
-            print("  SEB Server client-connection check skipped (see docs/06-real-seb-clients.md)")
+        conns = [c for c in seb.entries("client_connection")
+                 if exam and c.get("examId") == exam["id"] and "Simulator" not in str(c.get("seb_info"))]
+        result["sebserver_connection"] = bool(conns)
+        print(f"  SEB Server lists {len(conns)} real client(s) for the exam")
     except Exception as e:  # noqa: BLE001
         print("  SEB Server check failed:", e)
     return finish(True, "A real SEB client auto-logged in, the attempt was completed and finished in Moodle.")

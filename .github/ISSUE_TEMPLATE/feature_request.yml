@@ -1,0 +1,9 @@
+name: Idea
+description: A new check or another improvement.
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What could break in an exam without this kit noticing?
+    validations:
+      required: true

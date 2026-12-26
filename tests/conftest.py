@@ -20,8 +20,28 @@ import pytest
 from sebe2e import config as cfgmod
 from sebe2e.clients import Moodle, SebServer
 from sebe2e.hints import find_hint, load_hints
-from sebe2e.journey import BY_ID, REQUIRES
+from sebe2e.journey import BY_ID, JOURNEY, REQUIRES
 from sebe2e.results import Recorder
+
+
+def pytest_addoption(parser):
+    parser.addoption("--until", metavar="STAGE", help="run the journey only up to this stage, for example S42")
+
+
+def pytest_collection_modifyitems(config, items):
+    last = config.getoption("--until")
+    if not last:
+        return
+    # A stage builds on those before it, so none of them can be left out.
+    order = {stage.id: number for number, stage in enumerate(JOURNEY)}
+    if last not in order:
+        raise pytest.UsageError(f"There is no stage {last}. Stages: {', '.join(order)}")
+
+    def wanted(item):
+        marker = item.get_closest_marker("stage")
+        return bool(marker) and order[marker.args[0]] <= order[last]
+    config.hook.pytest_deselected(items=[i for i in items if not wanted(i)])
+    items[:] = [i for i in items if wanted(i)]
 
 
 def pytest_configure(config):

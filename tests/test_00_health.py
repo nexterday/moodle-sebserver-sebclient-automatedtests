@@ -1,4 +1,6 @@
 """Stages S00-S03: are the systems up, installed and talking to each other?"""
+import re
+
 import pytest
 
 from sebe2e.clients import ApiError
@@ -13,10 +15,13 @@ def test_moodle_reachable(ev, moodle):
     assert r.status_code == 200, f"Moodle answered with HTTP {r.status_code}"
     with ev.step("The page looks like Moodle"):
         assert "moodle" in r.text.lower(), "The page does not look like Moodle (no 'moodle' in the HTML)."
-        # Moodle redirects to its configured address; a mismatch breaks SEB Server later.
-        assert r.url.startswith(moodle.base), (
-            f"Moodle redirected to {r.url}, but the test uses {moodle.base}. "
-            "wwwroot of Moodle and moodle.url in settings must be identical.")
+    with ev.step("Moodle knows itself under the same address as the test"):
+        # Every page carries the wwwroot. Automatic sign-in and the browser exam key fail when it is another address.
+        found = re.search(r'"wwwroot":"([^"]+)"', r.text)
+        wwwroot = found.group(1).replace("\\/", "/") if found else ""
+        ev.evidence("wwwroot", wwwroot or "not found in the page")
+        assert not wwwroot or wwwroot == moodle.base, (
+            f"wwwroot of Moodle is {wwwroot}, but moodle.url in the settings is {moodle.base}. They must be identical.")
 
 
 @pytest.mark.stage("S01")

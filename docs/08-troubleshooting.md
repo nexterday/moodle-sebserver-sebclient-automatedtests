@@ -6,7 +6,7 @@
 1. `./run.sh status` — are all services *running/healthy*?
 2. `./run.sh doctor` — checks settings and reachability and explains what is wrong.
 3. `./run.sh logs moodle` / `./run.sh logs sebserver` — last lines of each system.
-4. Run the single stage again: `./run.sh test -k S31`.
+4. Run the exam again, only up to the broken stage: `./run.sh test --until S31`.
 5. Still stuck: `./run.sh selftest`. If this is green, the **kit is fine** and the problem is in Moodle/SEB Server/their link.
 
 ## By symptom
@@ -14,7 +14,7 @@
 |---|---|---|
 | `Cannot connect to the Docker daemon` | Docker is not running | Start Docker Desktop, wait for "Running" |
 | Setup stops at Moodle, runs > 40 min | Slow download/install | `./run.sh logs moodle`; look at `state/moodle-setup.log`. Re-run `./run.sh setup` (it resumes) |
-| Port already in use | Another program on 8000/8080 | Change `MOODLE_PORT`/`SEBSERVER_PORT` in `.env` (and URLs in settings.yaml), `./run.sh down`, `./run.sh setup` |
+| Port already in use | Another program on one of the ports | Moodle: change `MOODLE_PORT` / `MOODLE_HTTPS_PORT` in `.env` and the addresses in settings.yaml, then `./run.sh reset` and `./run.sh setup`. 8080, 8090, 3000 and 3306 belong to SEB Server and cannot be changed: stop the other program |
 | **S00/S01** red | Service not up or wrong URL | `status`, check `moodle.url` / `sebserver.url`; the same address must work from a browser |
 | **S02** red | Plugin missing or incompatible with this Moodle | Check `docker/moodle/entrypoint.sh` output in the setup log; set `SEBSERVER_PLUGIN_REF` to a plugin version that supports your Moodle branch |
 | **S03** red | Token invalid / service not enabled | `./run.sh provision` |
@@ -27,15 +27,17 @@
 | **S32** red | SEB Server has not pushed the restriction | Exam must be *running* in SEB Server; check the Assessment Tool and Moodle web-service log |
 | **S40** red | Quiz *not* blocked without SEB | Restriction not active (see S32) |
 | **S41/S42** red | Keys do not match | Mode `headers` vs `jsapi`; see "keys" below |
-| **S42** auto-login fails | Plugin's launch flow changed or time skew | Open the failure screenshot; compare with `docker/moodle` plugin version |
-| **S43** red | A teacher/admin was auto-logged-in | Security problem in the plugin configuration — treat seriously |
+| **S42** auto-login fails | Moodle runs without HTTPS, or the key in the link was used already | `moodle.url` must start with `https://` and be the wwwroot; look at the failure screenshot |
+| **S43** red | An administrator was signed in by the launch link | A security problem: whoever gets such a link controls the site. Report it to the authors of the plugin |
 | **S51** red | Unknown question type/layout | Add handling in `sebe2e/ui.py:answer_question` or simplify `course.pages` |
-| **S52** red | Submit dialog/grade differs | Update selectors `quiz_finish`, `quiz_submit`, `quiz_summary_finished`; check `expected_grade_max` |
-| **S60/S70** skipped | No real-client data | Normal; see [06](06-real-seb-clients.md) |
+| **S52** red | Submit dialog differs | Update the selectors `quiz_submit_all`, `quiz_submit_confirm`, `quiz_summary_finished` |
+| **S53** red | Quit button off in the quiz, or another quit address in the exam configuration | Quiz settings → SEB Server → show the quit button; compare the two addresses in the evidence |
+| **S60** red | SEB Server lost the client | `./run.sh logs sebserver` |
+| **S70** skipped | No real-client data | Normal; see [06](06-real-seb-clients.md) |
 | Report shows secrets? | Masked automatically | If you add new fields, mask them in `sebe2e/report.py` |
 
 ## Keys (config key) in one minute
-Moodle compares a fingerprint from the browser with the fingerprint SEB Server pushed. If S41/S42 fail: (1) is S32 green (keys present)? (2) does the config SEB Server generated differ from the one the student downloads (re-save the exam in SEB Server)? (3) does the page URL differ (http vs https, host name, port)? The hash includes the **exact URL**.
+Moodle compares the key of the browser with the one SEB Server pushed. With SEB Server this is the Browser Exam Key. If S41/S42 fail: (1) is S32 green (keys present)? (2) does the config SEB Server generated differ from the one the student downloads (re-save the exam in SEB Server)? (3) does the page URL differ (http vs https, host name, port)? The hash includes the **exact URL**.
 
 ## SEB Server compose not found
 `scripts/make_override.py` could not find the SEB Server docker-compose file. Delete `docker/sebserver/upstream`, run `./run.sh setup` again; if the upstream repository changed its layout, check `docker/sebserver/upstream` for the compose file and adjust the paths in `scripts/make_override.py` / `run.sh` (`seb_compose`).
@@ -45,9 +47,6 @@ Moodle compares a fingerprint from the browser with the fingerprint SEB Server p
 
 ## Asking for help
 Send: the `report.html`, `reports/service-logs/*.log`, and `state/moodle-setup.log`. Passwords are masked in the report.
-
-## Known unverified parts (be honest with yourself)
-First real run may need adjusting: selectors of the plugin's quiz-settings section, SEB Server API paths and the automatic Assessment-Tool creation, Moodle 5.x provisioning (`docker/moodle/provision.php`), plugin compatibility with the chosen Moodle branch.
 
 ---
 *© 2026 [nexterday](https://github.com/nexterday) · MIT License*

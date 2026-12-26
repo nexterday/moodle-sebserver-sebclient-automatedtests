@@ -19,6 +19,7 @@ def main() -> int:
     mock_stack.provision_file(ROOT / "state" / "selftest-provision.json")
     os.environ.update({
         "SEBE2E_MOODLE__URL": mock_stack.BASE["moodle"],
+        "SEBE2E_MOODLE__INTERNAL_URL": "",
         "SEBE2E_SEBSERVER__URL": mock_stack.BASE["seb"],
         "SEBE2E_MOODLE__STATE_FILE": "state/selftest-provision.json",
         "SEBE2E_REPORT__DIR": "reports/selftest",

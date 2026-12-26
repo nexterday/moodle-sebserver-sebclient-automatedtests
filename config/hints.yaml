@@ -56,10 +56,10 @@
 - stage: S42
   title: "Automatic login did not work"
   body: |
-    The launch file was downloaded but opening its start URL did not sign the
-    student in. Check the quiz has "Enable SEB Server" on, the plugin's
-    auto-login capability is allowed for the student role, and the clock of
-    Moodle and SEB Server is in sync.
+    The launch link did not sign the student in. The plugin only does this when
+    Moodle runs with HTTPS (wwwroot starts with https://), web services are
+    enabled, and the person is no site administrator. The key in the link is
+    valid once and for a short time.
 - stage: S52
   title: "Quiz submission failed"
   body: |

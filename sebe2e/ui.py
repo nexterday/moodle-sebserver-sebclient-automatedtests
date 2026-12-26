@@ -26,12 +26,19 @@ def sel(name: str) -> str:
 
 
 def login(page, base: str, username: str, password: str, timeout_ms: int) -> None:
-    page.goto(f"{base}/login/index.php", timeout=timeout_ms)
-    page.fill(sel("moodle.login_username"), username, timeout=timeout_ms)
-    page.fill(sel("moodle.login_password"), password, timeout=timeout_ms)
-    page.click(sel("moodle.login_submit"), timeout=timeout_ms)
-    page.wait_for_load_state("domcontentloaded")
-    if "/login/index.php" in page.url and page.locator(".loginerrors, #loginerrormessage").count():
+    error = page.locator(".loginerrors, #loginerrormessage")
+    # On a Moodle that has just been started the session can change while the page still loads,
+    # and the form is refused once although the password is right.
+    for _ in range(2):
+        page.goto(f"{base}/login/index.php", timeout=timeout_ms)
+        page.wait_for_load_state("networkidle")
+        page.fill(sel("moodle.login_username"), username, timeout=timeout_ms)
+        page.fill(sel("moodle.login_password"), password, timeout=timeout_ms)
+        page.click(sel("moodle.login_submit"), timeout=timeout_ms)
+        page.wait_for_load_state("domcontentloaded")
+        if not ("/login/index.php" in page.url and error.count()):
+            break
+    else:
         raise AssertionError(f"Login of '{username}' failed: Moodle showed a login error.")
 
 

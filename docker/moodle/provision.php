@@ -28,6 +28,8 @@ set_config('webserviceprotocols', 'rest');
 set_config('allowframembedding', 1);
 // Allow SEB-style launch in plain HTTP test setups.
 set_config('cookiesecure', 0);
+// The tests read courses, quizzes and attempts through the service of the Moodle App, because the one of the plugin has only its own functions.
+$DB->set_field('external_services', 'enabled', 1, ['shortname' => 'moodle_mobile_app']);
 say('Web services and REST protocol enabled.');
 
 // ---------------------------------------------------------------------------
@@ -121,7 +123,7 @@ $existing = $DB->get_record('external_tokens', ['userid' => $sebws->id, 'externa
 if ($existing) {
     $token = $existing->token;
 } else {
-    $token = external_generate_token(EXTERNAL_TOKEN_PERMANENT, $service, $sebws->id, $syscontext);
+    $token = \core_external\util::generate_token(EXTERNAL_TOKEN_PERMANENT, $service, $sebws->id, $syscontext);
 }
 say("Web service '{$service->shortname}' ready, token created.");
 $out['webservice'] = [
@@ -157,6 +159,12 @@ $manual->enrol_user($instance, $sebws->id, $teacherrole->id);
 // ---------------------------------------------------------------------------
 // 5. Quiz with one or more questions per page
 // ---------------------------------------------------------------------------
+foreach ([$CFG->dirroot . '/vendor/autoload.php', dirname($CFG->dirroot) . '/vendor/autoload.php'] as $autoload) {
+    if (is_readable($autoload)) {
+        require_once($autoload);
+        break;
+    }
+}
 require_once($CFG->libdir . '/testing/generator/lib.php');
 $generator = new testing_data_generator();
 $qgen = $generator->get_plugin_generator('core_question');
@@ -200,7 +208,11 @@ if (!$quiz) {
             }
         }
     }
-    quiz_update_sumgrades($quiz);
+    if (class_exists('\mod_quiz\quiz_settings')) {
+        \mod_quiz\quiz_settings::create($quiz->id)->get_grade_calculator()->recompute_quiz_sumgrades();
+    } else {
+        quiz_update_sumgrades($quiz);
+    }
 }
 $cm = get_coursemodule_from_instance('quiz', $quiz->id, $course->id, false, MUST_EXIST);
 $out['course'] = ['id' => (int)$course->id, 'shortname' => $shortname];

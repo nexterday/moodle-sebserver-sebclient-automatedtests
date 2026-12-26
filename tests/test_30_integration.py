@@ -1,7 +1,8 @@
 """Stages S30-S32: a teacher turns SEB Server on for the quiz and the systems sync."""
+import time
+
 import pytest
 
-from sebe2e.clients import ApiError
 from sebe2e.ui import login, sel
 
 
@@ -28,12 +29,20 @@ def test_teacher_enables_sebserver(ev, pw_browser, moodle, settings, shared, ms)
         template = page.locator(sel("moodle.sebserver_template_select")).first
         if template.count():
             template.select_option(label=settings.get("sebserver.exam_template_name"))
+    with ev.step("Type a password for leaving SEB, if the plugin asks for one"):
+        secret = page.locator(sel("moodle.sebserver_quit_password")).first
+        if secret.count() and secret.is_enabled():
+            secret.fill(settings.get("course.quit_password", "Quit-Test-1!"))
     with ev.step("Save and return to the course"):
         page.locator(sel("moodle.sebserver_save_button")).first.click()
         page.wait_for_load_state("networkidle")
         assert "modedit.php" not in page.url or not page.locator(".invalid-feedback:visible, .alert-danger").count(), \
             "Moodle showed an error when saving the quiz settings."
     ev.evidence("saved at", page.url)
+    with ev.step("Open the quiz: with this first visit the plugin reports it to SEB Server"):
+        response = page.goto(f"{moodle.base}/mod/quiz/view.php?id={shared['cmid']}", timeout=3 * ms)
+        text = page.locator("body").inner_text()
+        assert response.ok and " ERROR " not in text, f"The quiz page shows an error: {text[:500]}"
     ctx.close()
 
 
@@ -50,19 +59,15 @@ def test_exam_appears_in_sebserver(ev, sebserver, settings, shared):
 
 @pytest.mark.stage("S32")
 def test_quiz_locked(ev, moodle, shared):
-    functions = shared.get("moodle_functions") or moodle.functions()
-    if "quizaccess_sebserver_get_restriction" not in functions:
-        pytest.skip("Plugin function quizaccess_sebserver_get_restriction is not available.")
     with ev.step("Ask Moodle which SEB keys are set for the quiz"):
-        try:
-            body = moodle.ws("quizaccess_sebserver_get_restriction",
-                             **{"course_id": shared["course_id"], "quiz_id": shared["quiz_id"]})
-        except Exception as exc:
-            if "invalidparameter" in str(exc).lower() or "missing" in str(exc).lower():
-                pytest.skip("The plugin's function expects other parameter names than this kit uses. "
-                            "Adjust tests/test_30_integration.py (see docs/05-adding-tests.md).")
-            raise
+        # SEB Server sends the keys a moment after it has imported the exam.
+        deadline = time.time() + 60
+        while True:
+            body = moodle.ws("quizaccess_sebserver_get_restriction", quizid=shared["quiz_id"])
+            keys = [k for entry in body.get("data", []) for k in entry["browserkeys"] + entry["configkeys"]]
+            if keys or time.time() > deadline:
+                break
+            time.sleep(3)
     ev.evidence("restriction answer", str(body)[:300])
-    keys = (body.get("browser_keys") or []) + (body.get("config_keys") or []) if isinstance(body, dict) else []
     assert keys, ("Moodle returned no SEB keys for the quiz: SEB Server has not pushed the restriction yet "
-                  "(it does so once the exam is running).")
+                  "(it does so once the exam is running). " + str(body.get("warnings") or ""))
