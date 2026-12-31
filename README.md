@@ -1,84 +1,78 @@
-<img src="docs/images/hero.svg" alt="SEB Exam Journey: end-to-end tests for Moodle, SEB Server and Safe Exam Browser" width="100%">
-
 # SEB Exam Journey
 
-End-to-end tests for an exam that runs through three systems: Moodle, SEB Server and Safe Exam Browser (SEB).
+Automatic tests for exams that use Moodle, SEB Server and Safe Exam Browser.
 
-[![CI](https://github.com/nexterday/moodle-sebserver-sebclient-automatedtests/actions/workflows/ci.yml/badge.svg)](https://github.com/nexterday/moodle-sebserver-sebclient-automatedtests/actions/workflows/ci.yml) ![License](https://img.shields.io/badge/license-MIT-blue)
+A secure online exam often depends on three systems: Moodle holds the quiz, Safe Exam Browser (SEB) locks the computer, and SEB Server
+connects the two. If one link fails, students cannot start their exam. This kit takes a test exam as a student would. It then reports which
+step failed, in which system, and what usually helps.
 
-If one link between the three systems breaks, students are locked out in the middle of an exam. This kit takes the exam as a student would and says at which of 21 stages it broke, in which system, and what usually helps.
+![Figure 1. A track with 21 sleepers, one for each stage. Ten stages have passed, the next one is broken, and the rest are skipped.](docs/images/figure-1.svg)
 
-- `./run.sh setup` builds Moodle, the SEB Server plugin and SEB Server on your computer with Docker, including course, quiz, users and exam template.
-- `./run.sh test` runs the exam and writes one HTML file with steps, evidence, screenshots and logs.
-- It also runs against test servers you already have.
+*Figure 1. Example. The exam is tested in 21 stages, and the first failed stage points to the cause.*
 
-The guides are written for people without programming experience.
+## Method
 
-## What is tested
+1. A teacher switches on SEB Server for a quiz, and the quiz is locked.
+2. A normal browser and a browser with wrong settings are refused.
+3. A student opens the quiz with SEB and is signed in without a password.
+4. The student answers all questions and submits.
+5. SEB Server shows the student as active, and as closed afterwards.
 
-<img src="docs/images/journey.svg" alt="The seven phases of the exam" width="100%">
+The result is one page with steps, screenshots and logs. A stage that depends on a failed one is skipped, not counted as another failure.
+[All 21 stages](docs/02-architecture.md#the-21-stages) are listed in the guide. Another page shows [how to read the report](docs/07-reading-the-report.md).
 
-1. A teacher switches on SEB Server in the quiz settings. The exam appears in SEB Server, and SEB Server locks the quiz.
-2. A normal browser and a client with a wrong key cannot start the quiz.
-3. The student opens the launch link of the quiz. SEB signs them in without a password; for site administrators it does not.
-4. The student answers every page, goes back and forth, submits, and gets the link that closes SEB.
-5. SEB Server lists the client while the exam runs and marks it as closed afterwards.
-
-All stages: [docs/02-architecture.md](docs/02-architecture.md#the-21-stages).
-
-<img src="docs/images/report-sample-passed.png" alt="Report of a run in which all automatic stages passed" width="100%">
-
-## Simulated and real SEB
+## Scope
 
 | | Simulated SEB | Real SEB |
-|---|---|---|
-| What it is | A browser that does what SEB does towards the servers: handshake with SEB Server, exam configuration, keys in the page and in every request | SEB on a Windows or macOS computer |
-| How it runs | Automatically, in Docker | A person takes the exam, a script checks Moodle and SEB Server |
-| What it proves | Moodle, plugin and SEB Server work together | Also that SEB locks the computer |
+|:--|:--|:--|
+| Run by | The kit, in Docker | A person on Windows or macOS |
+| Shows that | The three systems work together | The computer is locked as well |
 
-## Quick start
+The simulation behaves like SEB towards the servers. It cannot show that a computer is really locked.
 
-You need Docker, 8 GB of memory and 20 GB of free disk space.
+**Use the kit on test systems only.** The passwords in `.env.example` are public. The tests change quiz settings and create attempts.
+
+## Evidence
+
+Version 1.0.0 passed 20 of 21 stages on real servers, each with Moodle 5.0, 5.1 and 5.3 and SEB Server 2.2. The remaining stage needs a
+real SEB. The kit also found both faults that were planted on purpose.
+
+Not tested: SEB itself on Windows and macOS, Windows with WSL2, and servers of an institution. The [test plan](docs/TEST_PLAN.md) describes
+how to test the kit.
+
+## Operation
+
+You need Docker, 8 GB of memory and 20 GB of free disk space. The first setup takes 15 to 30 minutes.
 
 ```bash
-git clone https://github.com/nexterday/moodle-sebserver-sebclient-automatedtests.git seb-e2e
+git clone \
+  https://github.com/nexterday/moodle-sebserver-sebclient-automatedtests.git seb-e2e
 cd seb-e2e
 ./run.sh setup
 ./run.sh test
 ```
 
-Then open `reports/latest.html`. The first setup takes 15 to 30 minutes, depending on the network. Every step is explained in [docs/01-quickstart.md](docs/01-quickstart.md).
+Then open `reports/latest.html`. The kit can also test [servers you already have](docs/03-configuration.md). `./run.sh selftest` tries it
+without Docker, against a small imitation of both servers.
 
-`./run.sh selftest` tries the kit against a small imitation of both servers, without Docker.
+The guides need no programming experience:
 
-Use it for test systems only. The passwords in `.env.example` are public, and the tests change quiz settings and create attempts.
+| Task | Guide |
+|:--|:--|
+| Begin | [First steps](docs/01-quickstart.md), [glossary](docs/09-glossary.md) |
+| Solve a problem | [Troubleshooting](docs/08-troubleshooting.md) |
+| Adapt the kit | [Courses and versions](docs/04-customising.md), [own tests](docs/05-adding-tests.md) |
+| Use a real SEB | [Windows and macOS](docs/06-real-seb-clients.md) |
 
-## Documentation
+Further reading: [changes](CHANGELOG.md), [contributing](CONTRIBUTING.md), [security policy](SECURITY.md).
 
-| Guide | Content |
-|---|---|
-| [01 Quick start](docs/01-quickstart.md) | First installation, step by step |
-| [02 Architecture](docs/02-architecture.md) | How the pieces fit, all stages |
-| [03 Configuration](docs/03-configuration.md) | Every setting |
-| [04 Customising](docs/04-customising.md) | Course, users, questions, versions |
-| [05 Adding tests](docs/05-adding-tests.md) | Own checks |
-| [06 Real SEB clients](docs/06-real-seb-clients.md) | Windows and macOS |
-| [07 Reading the report](docs/07-reading-the-report.md) | What each part means |
-| [08 Troubleshooting](docs/08-troubleshooting.md) | What to do when a stage fails |
-| [09 Glossary](docs/09-glossary.md) | Terms |
-| [Test plan](docs/TEST_PLAN.md) | How to test the kit itself |
+## Colophon
 
-## Quality
+| Checks on `main` | Version | Moodle | Licence |
+|:--|:--|:--|:--|
+| [![Result of the latest checks](https://img.shields.io/github/actions/workflow/status/nexterday/moodle-sebserver-sebclient-automatedtests/ci.yml?branch=main&style=flat-square&label=&color=57534c)](https://github.com/nexterday/moodle-sebserver-sebclient-automatedtests/actions/workflows/ci.yml) | 1.0.0 | 5.0 to 5.3 | [MIT](LICENSE) |
 
-| What | How much (version 1.0.0) |
-|---|---|
-| Whole exam on real servers | 20 of 21 stages passed, each with Moodle 5.0, 5.1 and 5.3 and SEB Server 2.2 |
-| Whole exam against the imitation | 20 of 21 stages passed |
-| Planted faults that the kit has to find | 2 of 2 |
-| Tests of keys, SEB files and scripts | 12 |
+Third-party components: [NOTICE.md](NOTICE.md). Moodle, SEB Server and Safe Exam Browser belong to their owners; this project is independent
+of them.
 
-The stage that was left out needs a real client. Not tested: Safe Exam Browser itself on Windows and macOS, Windows with WSL2, and servers of an institution. These numbers do not replace a trial on your own servers. The [test plan](docs/TEST_PLAN.md) says how to repeat the tests.
-
-## Licence
-
-MIT, see [LICENSE](LICENSE). Third-party components: [NOTICE.md](NOTICE.md). Moodle, SEB Server and Safe Exam Browser belong to their owners; this project is independent of them. Use at your own risk.
+Copyright 2026 [Nexterday](https://github.com/nexterday). Use at your own risk.
