@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 212" role="img" aria-labelledby="t">
+<title id="t">Two ways to test. The simulated SEB is run by the kit, in Docker, and shows that the three systems work together. The real SEB is run by a person on Windows or macOS and shows that the computer is locked as well.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="896" height="192" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="16" y="4" width="68" height="24" fill="#ffffff"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">scope</text>
+<text x="24" y="62" font-size="17" font-weight="700" fill="#0f766e" text-anchor="start" xml:space="preserve"></text>
+<text x="224" y="62" font-size="17" font-weight="700" fill="#0f766e" text-anchor="start" xml:space="preserve">simulated SEB</text>
+<text x="554" y="62" font-size="17" font-weight="700" fill="#0f766e" text-anchor="start" xml:space="preserve">real SEB</text>
+<path d="M24 78H876" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="2 6"/>
+<text x="24" y="104" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">Run by</text>
+<text x="224" y="104" font-size="17" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">The kit, in Docker</text>
+<text x="554" y="104" font-size="17" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">A person on Windows</text>
+<text x="554" y="126" font-size="17" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">or macOS</text>
+<path d="M24 140H876" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="2 6"/>
+<text x="24" y="166" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">Shows that</text>
+<text x="224" y="166" font-size="17" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">The three systems</text>
+<text x="224" y="188" font-size="17" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">work together</text>
+<text x="554" y="166" font-size="17" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">The computer is locked</text>
+<text x="554" y="188" font-size="17" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">as well</text>
+</g>
+</svg>
