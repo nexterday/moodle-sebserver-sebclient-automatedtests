@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 278" role="img" aria-labelledby="t">
+<title id="t">A row of 21 blocks, one for each stage. Ten stages have passed, the next one has failed, and the other ten are skipped. The failed stage is S32, SEB keys are missing in Moodle. The fault lies between SEB Server and Moodle.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="14" y="44" width="32" height="40" fill="#1f2328"/>
+<rect x="56" y="44" width="32" height="40" fill="#1f2328"/>
+<rect x="98" y="44" width="32" height="40" fill="#1f2328"/>
+<rect x="140" y="44" width="32" height="40" fill="#1f2328"/>
+<rect x="182" y="44" width="32" height="40" fill="#1f2328"/>
+<rect x="224" y="44" width="32" height="40" fill="#1f2328"/>
+<rect x="266" y="44" width="32" height="40" fill="#1f2328"/>
+<rect x="308" y="44" width="32" height="40" fill="#1f2328"/>
+<rect x="350" y="44" width="32" height="40" fill="#1f2328"/>
+<rect x="392" y="44" width="32" height="40" fill="#1f2328"/>
+<rect x="434" y="44" width="32" height="40" fill="#b42318"/>
+<rect x="476" y="44" width="32" height="40" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="2 5"/>
+<rect x="518" y="44" width="32" height="40" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="2 5"/>
+<rect x="560" y="44" width="32" height="40" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="2 5"/>
+<rect x="602" y="44" width="32" height="40" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="2 5"/>
+<rect x="644" y="44" width="32" height="40" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="2 5"/>
+<rect x="686" y="44" width="32" height="40" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="2 5"/>
+<rect x="728" y="44" width="32" height="40" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="2 5"/>
+<rect x="770" y="44" width="32" height="40" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="2 5"/>
+<rect x="812" y="44" width="32" height="40" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="2 5"/>
+<rect x="854" y="44" width="32" height="40" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="2 5"/>
+<text x="14" y="26" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">10 passed</text>
+<text x="450" y="26" font-size="17" font-weight="700" fill="#b42318" text-anchor="middle" xml:space="preserve">1 failed</text>
+<text x="886" y="26" font-size="17" font-weight="700" fill="#59636e" text-anchor="end" xml:space="preserve">10 skipped</text>
+<path d="M450 94V131" fill="none" stroke="#b42318" stroke-width="2.4" stroke-dasharray="9 6"/>
+<path d="M450 142l-6 -12h12z" fill="#b42318"/>
+<rect x="150" y="164" width="600" height="104" fill="none" stroke="#b42318" stroke-width="1.6"/>
+<rect x="164" y="152" width="201" height="24" fill="#ffffff"/>
+<text x="172" y="170" font-size="17" font-weight="700" fill="#b42318" text-anchor="start" xml:space="preserve">first failed stage</text>
+<text x="174" y="210" font-size="17" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">S32</text>
+<text x="290" y="210" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">SEB keys are missing in Moodle</text>
+<text x="174" y="244" font-size="17" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">where</text>
+<text x="290" y="244" font-size="17" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">between SEB Server and Moodle</text>
+</g>
+</svg>

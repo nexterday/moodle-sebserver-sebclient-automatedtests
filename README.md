@@ -6,7 +6,7 @@ A secure online exam often depends on three systems: Moodle holds the quiz, Safe
 connects the two. If one link fails, students cannot start their exam. This kit takes a test exam as a student would. It then reports which
 step failed, in which system, and what usually helps.
 
-![Figure 1. A track with 21 sleepers, one for each stage. Ten stages have passed, the next one is broken, and the rest are skipped.](docs/images/figure-1.svg)
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/figure-1-dark.svg"><img src="docs/images/figure-1-light.svg" width="100%" alt="Figure 1. A row of 21 blocks, one for each stage. Ten stages have passed, the next one has failed, and the other ten are skipped. The failed stage is S32, SEB keys are missing in Moodle. The fault lies between SEB Server and Moodle."></picture>
 
 *Figure 1. Example. The exam is tested in 21 stages, and the first failed stage points to the cause.*
 
@@ -23,10 +23,7 @@ The result is one page with steps, screenshots and logs. A stage that depends on
 
 ## Scope
 
-| | Simulated SEB | Real SEB |
-|:--|:--|:--|
-| Run by | The kit, in Docker | A person on Windows or macOS |
-| Shows that | The three systems work together | The computer is locked as well |
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/table-scope-dark.svg"><img src="docs/images/table-scope-light.svg" width="100%" alt="Two ways to test. The simulated SEB is run by the kit, in Docker, and shows that the three systems work together. The real SEB is run by a person on Windows or macOS and shows that the computer is locked as well."></picture>
 
 The simulation behaves like SEB towards the servers. It cannot show that a computer is really locked.
 
