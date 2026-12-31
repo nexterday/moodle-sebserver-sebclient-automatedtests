@@ -1,5 +1,7 @@
 # 06 · Real SEB clients (Windows & macOS)
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="images/table-scope-dark.svg"><img src="images/table-scope-light.svg" width="100%" alt="Two ways to test. The simulated SEB is run by the kit, in Docker, and shows that the three systems work together. The real SEB is run by a person on Windows or macOS and shows that the computer is locked as well."></picture>
+
 **Layer A** (simulated SEB, automatic) proves that Moodle and SEB Server behave correctly towards something that *sends SEB's proof*. **Layer B** proves it with the *real application* — the only way to prove the lock-down, the real config file handling, the `sebs://` link and the real JavaScript API.
 
 A real SEB takes over the whole computer, so a script cannot safely click inside it. Layer B is therefore **semi-automatic**: a person does the student part (3 minutes), the script verifies everything in Moodle and SEB Server and writes the result into the report (stage S70).

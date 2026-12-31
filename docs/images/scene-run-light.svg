@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 264" role="img" aria-labelledby="t">
+<title id="t">Three steps. The kit acts as the teacher and switches on SEB Server for a quiz. It acts as the student, with a simulated SEB, and takes the exam. It writes a report: 20 stages passed, none failed, one skipped.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="16" y="4" width="212" height="24" fill="#ffffff"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">1 it is the teacher</text>
+<rect x="20" y="62" width="92" height="62" rx="4" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<text x="66.0" y="98.0" font-size="14" font-weight="700" fill="#1f2328" text-anchor="middle" xml:space="preserve">teacher</text>
+<path d="M118 93H150" fill="none" stroke="#0f766e" stroke-width="3"/>
+<path d="M160 93l-13-8v16z" fill="#0f766e"/>
+<rect x="166" y="62" width="102" height="62" rx="4" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<text x="217.0" y="88.0" font-size="14" font-weight="700" fill="#1f2328" text-anchor="middle" xml:space="preserve">quiz with</text>
+<text x="217.0" y="108.0" font-size="14" font-weight="700" fill="#1f2328" text-anchor="middle" xml:space="preserve">SEB Server</text>
+<rect x="20.0" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="31.8" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="43.6" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="55.4" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="67.2" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="79.0" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="90.8" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="102.6" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="114.4" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="126.2" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="138.0" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="150.6" y="156.8" width="7.4" height="13.4" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="2 2"/>
+<rect x="162.4" y="156.8" width="7.4" height="13.4" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="2 2"/>
+<rect x="174.2" y="156.8" width="7.4" height="13.4" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="2 2"/>
+<rect x="186.0" y="156.8" width="7.4" height="13.4" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="2 2"/>
+<rect x="197.8" y="156.8" width="7.4" height="13.4" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="2 2"/>
+<rect x="209.6" y="156.8" width="7.4" height="13.4" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="2 2"/>
+<rect x="221.4" y="156.8" width="7.4" height="13.4" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="2 2"/>
+<rect x="233.2" y="156.8" width="7.4" height="13.4" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="2 2"/>
+<rect x="245.0" y="156.8" width="7.4" height="13.4" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="2 2"/>
+<rect x="256.8" y="156.8" width="7.4" height="13.4" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="2 2"/>
+<text x="20" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">It switches on SEB Server</text>
+<text x="20" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">for a quiz.</text>
+<path d="M303 147l-12-9v18z" fill="#59636e"/>
+<rect x="308" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="322" y="4" width="212" height="24" fill="#ffffff"/>
+<text x="330" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">2 it is the student</text>
+<rect x="326" y="62" width="92" height="62" rx="4" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<text x="372.0" y="88.0" font-size="14" font-weight="700" fill="#1f2328" text-anchor="middle" xml:space="preserve">simulated</text>
+<text x="372.0" y="108.0" font-size="14" font-weight="700" fill="#1f2328" text-anchor="middle" xml:space="preserve">SEB</text>
+<path d="M424 93H456" fill="none" stroke="#0f766e" stroke-width="3"/>
+<path d="M466 93l-13-8v16z" fill="#0f766e"/>
+<rect x="472" y="62" width="102" height="62" rx="4" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<text x="523.0" y="88.0" font-size="14" font-weight="700" fill="#1f2328" text-anchor="middle" xml:space="preserve">answers</text>
+<text x="523.0" y="108.0" font-size="14" font-weight="700" fill="#1f2328" text-anchor="middle" xml:space="preserve">all pages</text>
+<rect x="326.0" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="337.8" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="349.6" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="361.4" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="373.2" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="385.0" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="396.8" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="408.6" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="420.4" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="432.2" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="444.0" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="455.8" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="467.6" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="479.4" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="491.2" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="503.0" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="514.8" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="526.6" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="538.4" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="551.0" y="156.8" width="7.4" height="13.4" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="2 2"/>
+<rect x="562.8" y="156.8" width="7.4" height="13.4" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="2 2"/>
+<text x="326" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">It is signed in, writes</text>
+<text x="326" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">the exam and submits.</text>
+<path d="M609 147l-12-9v18z" fill="#59636e"/>
+<rect x="614" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="628" y="4" width="140" height="24" fill="#ffffff"/>
+<text x="636" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">3 it reports</text>
+<path d="M650 52h196l16 16v74h-212z" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<text x="666" y="78" font-size="14" font-weight="700" fill="#0f766e" text-anchor="start" xml:space="preserve">20 passed</text>
+<text x="666" y="102" font-size="14" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">0 failed</text>
+<text x="666" y="126" font-size="14" font-weight="700" fill="#59636e" text-anchor="start" xml:space="preserve">1 skipped</text>
+<rect x="632.0" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="643.8" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="655.6" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="667.4" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="679.2" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="691.0" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="702.8" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="714.6" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="726.4" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="738.2" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="750.0" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="761.8" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="773.6" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="785.4" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="797.2" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="809.0" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="820.8" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="832.6" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="844.4" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="856.2" y="156" width="9.0" height="15" fill="#0f766e"/>
+<rect x="868.8" y="156.8" width="7.4" height="13.4" fill="none" stroke="#8c959f" stroke-width="1.5"/>
+<text x="632" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">One page with steps,</text>
+<text x="632" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">screenshots and logs.</text>
+</g>
+</svg>
