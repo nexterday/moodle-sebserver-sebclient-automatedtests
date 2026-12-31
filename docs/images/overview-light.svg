@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 254" role="img" aria-labelledby="t">
+<title id="t">A secure exam cannot start. Without the kit, the fault can be in Moodle, in SEB Server, or in Safe Exam Browser. With the kit, a row of 21 stages shows nine that passed and the first that failed: the exam did not arrive in SEB Server. The others were skipped.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="436" height="232" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="16" y="4" width="160" height="24" fill="#ffffff"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">the exam fails</text>
+<rect x="24" y="74" width="116" height="70" rx="4" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<text x="82.0" y="104.0" font-size="14" font-weight="700" fill="#1f2328" text-anchor="middle" xml:space="preserve">Moodle</text>
+<text x="82.0" y="124.0" font-size="14" font-weight="700" fill="#b42318" text-anchor="middle" xml:space="preserve">?</text>
+<path d="M142 109h18" fill="none" stroke="#8c959f" stroke-width="3" stroke-dasharray="4 4"/>
+<rect x="162" y="74" width="116" height="70" rx="4" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<text x="220.0" y="104.0" font-size="14" font-weight="700" fill="#1f2328" text-anchor="middle" xml:space="preserve">SEB Server</text>
+<text x="220.0" y="124.0" font-size="14" font-weight="700" fill="#b42318" text-anchor="middle" xml:space="preserve">?</text>
+<path d="M280 109h18" fill="none" stroke="#8c959f" stroke-width="3" stroke-dasharray="4 4"/>
+<rect x="300" y="74" width="116" height="70" rx="4" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<text x="358.0" y="104.0" font-size="14" font-weight="700" fill="#1f2328" text-anchor="middle" xml:space="preserve">SEB</text>
+<text x="358.0" y="124.0" font-size="14" font-weight="700" fill="#b42318" text-anchor="middle" xml:space="preserve">?</text>
+<text x="24" y="224" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">Which of the three is it?</text>
+<rect x="462" y="16" width="436" height="232" fill="none" stroke="#0f766e" stroke-width="1.6"/>
+<rect x="476" y="4" width="150" height="24" fill="#ffffff"/>
+<text x="484" y="22" font-size="17" font-weight="700" fill="#0f766e" text-anchor="start" xml:space="preserve">with this kit</text>
+<rect x="486.0" y="72" width="15.8" height="24" fill="#0f766e"/>
+<rect x="504.6" y="72" width="15.8" height="24" fill="#0f766e"/>
+<rect x="523.2" y="72" width="15.8" height="24" fill="#0f766e"/>
+<rect x="541.8" y="72" width="15.8" height="24" fill="#0f766e"/>
+<rect x="560.4" y="72" width="15.8" height="24" fill="#0f766e"/>
+<rect x="579.0" y="72" width="15.8" height="24" fill="#0f766e"/>
+<rect x="597.6" y="72" width="15.8" height="24" fill="#0f766e"/>
+<rect x="616.2" y="72" width="15.8" height="24" fill="#0f766e"/>
+<rect x="634.8" y="72" width="15.8" height="24" fill="#0f766e"/>
+<rect x="653.4" y="67" width="15.8" height="34" fill="#b42318"/>
+<rect x="672.8" y="72.8" width="14.2" height="22.4" fill="none" stroke="#8c959f" stroke-width="1.5"/>
+<rect x="691.4" y="72.8" width="14.2" height="22.4" fill="none" stroke="#8c959f" stroke-width="1.5"/>
+<rect x="710.0" y="72.8" width="14.2" height="22.4" fill="none" stroke="#8c959f" stroke-width="1.5"/>
+<rect x="728.6" y="72.8" width="14.2" height="22.4" fill="none" stroke="#8c959f" stroke-width="1.5"/>
+<rect x="747.2" y="72.8" width="14.2" height="22.4" fill="none" stroke="#8c959f" stroke-width="1.5"/>
+<rect x="765.8" y="72.8" width="14.2" height="22.4" fill="none" stroke="#8c959f" stroke-width="1.5"/>
+<rect x="784.4" y="72.8" width="14.2" height="22.4" fill="none" stroke="#8c959f" stroke-width="1.5"/>
+<rect x="803.0" y="72.8" width="14.2" height="22.4" fill="none" stroke="#8c959f" stroke-width="1.5"/>
+<rect x="821.6" y="72.8" width="14.2" height="22.4" fill="none" stroke="#8c959f" stroke-width="1.5"/>
+<rect x="840.2" y="72.8" width="14.2" height="22.4" fill="none" stroke="#8c959f" stroke-width="1.5"/>
+<rect x="858.8" y="72.8" width="14.2" height="22.4" fill="none" stroke="#8c959f" stroke-width="1.5"/>
+<path d="M661.4 104v18" fill="none" stroke="#b42318" stroke-width="2.2"/>
+<text x="680" y="144" font-size="16" font-weight="700" fill="#b42318" text-anchor="middle" xml:space="preserve">exam did not arrive</text>
+<text x="680" y="168" font-size="16" font-weight="700" fill="#b42318" text-anchor="middle" xml:space="preserve">in SEB Server</text>
+<text x="484" y="224" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">The first failed stage shows where.</text>
+</g>
+</svg>

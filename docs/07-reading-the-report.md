@@ -4,6 +4,10 @@ Open `reports/latest.html` (a single file — you can email it).
 
 ![passed](images/report-sample-passed.png)
 
+The short version: the exam is tested in 21 stages, and the first failed stage points to the cause.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="images/figure-1-dark.svg"><img src="images/figure-1-light.svg" width="100%" alt="Figure 1. A row of 21 blocks, one for each stage. Ten stages have passed, the next one has failed, and the other ten are skipped. The failed stage is S32, SEB keys are missing in Moodle. The fault lies between SEB Server and Moodle."></picture>
+
 | Area | Meaning |
 |---|---|
 | **Banner + ring** | Overall verdict: *All systems go* (green), *Something is broken* (red), *Incomplete*. The ring shows % of the stages that ran and passed |

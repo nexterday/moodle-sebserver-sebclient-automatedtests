@@ -49,6 +49,16 @@ SEB Server therefore names the quiz with its plain address. A server of your own
 | `reports/` | Results (`latest.html`) |
 | `state/` | Generated: tokens, provisioning, real-client results |
 
+## The test in five steps
+
+1. A teacher switches on SEB Server for a quiz, and the quiz is locked.
+2. A normal browser and a browser with wrong settings are refused.
+3. A student opens the quiz with SEB and is signed in without a password.
+4. The student answers all questions and submits.
+5. SEB Server shows the student as active, and as closed afterwards.
+
+The result is one page with steps, screenshots and logs.
+
 ## The 21 stages
 | Stage | What is checked | System |
 |---|---|---|
